@@ -5,8 +5,8 @@
 - **Hosts**: one row per host with a status color, the values you chose per host and the SSH round trip. Green is
   fine, yellow a warning (a value at 90 % or more, a round trip of 100 ms or more, a host key to confirm), red no
   connection. The page updates itself. Pin hosts, change the order under "Arrange", filter by tag.
-- **Host**: connection, host key, the `authorized_keys` line for this host and a command that puts it in place,
-  the latest values and disks.
+- **Host**: connection with the negotiated key exchange (post-quantum or not), host key, the `authorized_keys` line
+  for this host and a command that puts it in place, the latest values and disks.
 - **Terminal**: snippet buttons (`⏎` runs on the click, `{ }` asks for values, unmarked ones show the command first),
   a key bar with Paste above the terminal on touch devices, [Actions mode](#actions-mode) for phones. A long press selects text on
   touch devices, [copy and paste](#copy-and-paste) with the mouse can be turned on. Leaving the page ends the shell,

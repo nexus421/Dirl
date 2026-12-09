@@ -37,6 +37,9 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.*
 import kotlin.time.Duration.Companion.seconds
 
+/** What sshj and OpenSSH 9.9 and newer negotiate. */
+private const val PQ_KEX = "mlkem768x25519-sha256"
+
 /**
  * Connects Dirl to real OpenSSH servers (see [LocalSshd]) with the restricted `authorized_keys` lines Dirl shows in
  * the UI. Skipped when no `sshd` is available.
@@ -326,6 +329,43 @@ class SshIntegrationTest {
             assertTrue(proxy.awaitIdle(), "the connection outlived disconnectAll")
             assertIs<ResultOf2.Success<SSHClient>>(dirl.connections.connection(host.id), "the next attempt must connect normally")
         }
+    }
+
+    @Test
+    fun `every hop negotiates the post-quantum key exchange, audited once per host and again after a reset`(): Unit = runBlocking {
+        val jumpServer = sshd()
+        val targetServer = sshd()
+        val key = newKey()
+        val jump = addHost("jump", jumpServer.port, key.id, pin = PinnedHostKey("ssh-ed25519", jumpServer.hostKeyFingerprint, now), jumpOnly = true)
+        val target = addHost("target", targetServer.port, key.id, jumpHostId = jump.id, pin = PinnedHostKey("ssh-ed25519", targetServer.hostKeyFingerprint, now))
+        val content = dirl.vault.content!!
+        jumpServer.authorize(authorizedKeysLine(jump, key, content.hosts, "127.0.0.1"))
+        targetServer.authorize(authorizedKeysLine(target, key, content.hosts, "127.0.0.1"))
+
+        // OpenSSH learned ML-KEM in 9.9. Older servers in CI still check the fallback and the audit.
+        val expected = if (jumpServer.version >= 909) PQ_KEX else "curve25519-sha256"
+
+        assertNull(dirl.connections.keyExchange(target.id))
+        assertIs<ResultOf2.Success<*>>(dirl.connections.connection(target.id))
+        assertEquals(expected, dirl.connections.keyExchange(jump.id), "direct connection to the jump host")
+        assertEquals(expected, dirl.connections.keyExchange(target.id), "connection through the jump host")
+
+        fun audited() = dirl.audit.tail(100).filter { it.action == AuditAction.KEY_EXCHANGE }.map { it.host to it.detail }
+        val detail = describeKeyExchange(expected)
+        assertEquals(setOf("jump" to detail, "target" to detail), audited().toSet())
+        assertEquals(2, audited().size)
+
+        // Nobody uses Dirl, then somebody comes back: same method, no new entries, the host page still shows it.
+        dirl.connections.closeAll()
+        assertEquals(expected, dirl.connections.keyExchange(target.id))
+        assertIs<ResultOf2.Success<*>>(dirl.connections.connection(target.id))
+        assertEquals(2, audited().size)
+
+        // A reset forgets the method, the next connection is audited again.
+        dirl.connections.reset(jump.id)
+        assertNull(dirl.connections.keyExchange(jump.id))
+        assertIs<ResultOf2.Success<*>>(dirl.connections.connection(jump.id))
+        assertEquals(3, audited().size)
     }
 
     @Test

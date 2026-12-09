@@ -25,6 +25,7 @@ import net.schmizz.sshj.transport.verification.HostKeyVerifier
 import net.schmizz.sshj.userauth.UserAuthException
 import java.security.PublicKey
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.min
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -81,6 +82,13 @@ sealed interface ConnectionState {
     data class HostKeyMismatch(val expected: String, val actual: String) : ConnectionState
 }
 
+/** True for key exchange methods with a post-quantum part, ML-KEM or sntrup761. */
+fun isPostQuantum(keyExchange: String): Boolean = keyExchange.startsWith("mlkem") || keyExchange.startsWith("sntrup")
+
+/** A key exchange method for the host page and the audit log, e.g. `mlkem768x25519-sha256, post-quantum`. */
+fun describeKeyExchange(keyExchange: String): String =
+    if (isPostQuantum(keyExchange)) "$keyExchange, post-quantum" else "$keyExchange, not post-quantum"
+
 /** Authentication failures in a row before a host is [ConnectionState.Stopped]. */
 const val MAX_AUTH_FAILURES = 3
 
@@ -107,6 +115,10 @@ fun backoffDelayMillis(failures: Int): Long {
  * Connections only exist while somebody uses Dirl: [closeAll] closes them once nobody does (see [Presence]), the
  * next access connects again. Sealing the vault closes every connection and forgets every state.
  *
+ * The negotiated key exchange method is kept per host ([keyExchange]) and audited on the first connection after an
+ * unlock or a reset and whenever it changes. Auditing every connection would flood the log, Dirl reconnects every
+ * host whenever somebody comes back.
+ *
  * @property vault Source of hosts and keys, also notifies about sealing.
  * @property audit Receives host key events and stopped connections.
  * @property clock Unix milliseconds.
@@ -124,6 +136,10 @@ class ConnectionManager(
 
         @Volatile
         var client: SSHClient? = null
+
+        /** Key exchange method of the last successful connection, kept while the connection is closed. */
+        @Volatile
+        var keyExchange: String? = null
         var failures = 0
         var authFailures = 0
     }
@@ -136,6 +152,9 @@ class ConnectionManager(
 
     /** Current state of [hostId] without touching the connection. */
     fun state(hostId: String): ConnectionState = entries[hostId]?.state ?: ConnectionState.Idle
+
+    /** Key exchange method of the last successful connection to [hostId], `null` if there was none yet. */
+    fun keyExchange(hostId: String): String? = entries[hostId]?.keyExchange
 
     /**
      * Returns the live connection to [hostId], connecting (through its jump hosts) if needed. Respects the backoff:
@@ -235,6 +254,9 @@ class ConnectionManager(
         val key = vault.content?.key(host.keyId) ?: return fail(entry, host, "Key missing")
         val verifier = PinningVerifier(host.pinnedHostKey)
         val client = newClient(verifier)
+        // Called on sshj's transport thread for every key exchange, rekeying included.
+        val negotiated = AtomicReference<String?>()
+        client.addAlgorithmsVerifier { negotiated.set(it.keyExchangeAlgorithm); true }
 
         val outcome = withContext(Dispatchers.IO) {
             runCatching {
@@ -258,7 +280,10 @@ class ConnectionManager(
             entry.failures = 0
             entry.authFailures = 0
             entry.state = ConnectionState.Connected
-            infoLog { "Connected to ${host.name}" }
+            val kex = negotiated.get()
+            if (kex != null && kex != entry.keyExchange) audit.record(Actor.SYSTEM, AuditAction.KEY_EXCHANGE, host.name, describeKeyExchange(kex))
+            entry.keyExchange = kex
+            infoLog { "Connected to ${host.name}${kex?.let { " ($it)" }.orEmpty()}" }
             return ResultOf2.Success(client)
         }
 

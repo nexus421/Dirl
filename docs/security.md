@@ -70,7 +70,9 @@ What you should do:
   directories that less privileged users can write to.
 - Key exchange: sshj offers the post-quantum hybrid `mlkem768x25519-sha256` (ML-KEM-768 with X25519) first, OpenSSH
   9.9 and newer pick it. Older servers fall back to curve25519. ML-KEM comes from BouncyCastle, also on Java 21. sshj
-  offers no SHA-1, CBC, DSA or other legacy algorithms, a server that only knows those cannot be reached.
+  offers no SHA-1, CBC, DSA or other legacy algorithms, a server that only knows those cannot be reached. The host page
+  shows the method of the last connection and warns when it is not post-quantum. The audit log records it per host
+  after every unlock and whenever it changes, not on every reconnect.
 
 ## Limiting a stolen Dirl key
 

@@ -6,13 +6,32 @@ import bayern.kickner.dirl.vault.DEFAULT_OVERVIEW
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.OverviewMetric
 import bayern.kickner.dirl.vault.VaultContent
+import net.schmizz.sshj.DefaultConfig
+import net.schmizz.sshj.transport.kex.MLKEM768X25519SHA256
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SshTest {
+    @Test
+    fun `sshj offers the post-quantum key exchange first`() {
+        // Without ML-KEM (BouncyCastle or the JDK) sshj silently falls back to curve25519.
+        assertTrue(MLKEM768X25519SHA256.isSupported(), "ML-KEM is not available")
+        assertEquals("mlkem768x25519-sha256", DefaultConfig().keyExchangeFactories.first().name)
+    }
+
+    @Test
+    fun `only ML-KEM and sntrup count as post-quantum`() {
+        assertTrue(isPostQuantum("mlkem768x25519-sha256"))
+        assertTrue(isPostQuantum("sntrup761x25519-sha512@openssh.com"))
+        assertFalse(isPostQuantum("curve25519-sha256"))
+        assertFalse(isPostQuantum("ecdh-sha2-nistp256"))
+        assertEquals("curve25519-sha256, not post-quantum", describeKeyExchange("curve25519-sha256"))
+    }
+
 
     @Test
     fun `a BouncyCastle Ed25519 key loads in sshj with the same public key`() {

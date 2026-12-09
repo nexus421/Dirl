@@ -16,12 +16,14 @@ import java.nio.file.Files
  *
  * @property port The port it listens on.
  * @property hostKeyFingerprint `SHA256:` fingerprint of its host key.
+ * @property version OpenSSH version as major * 100 + minor, `1002` for 10.2, `0` if unknown.
  */
 class LocalSshd private constructor(
     val port: Int,
     private val dir: File,
     private val process: Process,
     val hostKeyFingerprint: String,
+    val version: Int,
 ) : AutoCloseable {
 
     /** Replaces `authorized_keys` with [lines]. sshd rereads it on every login. */
@@ -98,7 +100,7 @@ class LocalSshd private constructor(
             val deadline = System.currentTimeMillis() + 10_000
             while (System.currentTimeMillis() < deadline) {
                 val up = runCatching { Socket().use { it.connect(InetSocketAddress(listen, port), 200) } }.isSuccess
-                if (up) return LocalSshd(port, dir, process, fingerprintOfLine(hostKey.publicKey))
+                if (up) return LocalSshd(port, dir, process, fingerprintOfLine(hostKey.publicKey), version)
                 check(process.isAlive) { "sshd exited: ${File(dir, "sshd.log").readText()}" }
                 Thread.sleep(50)
             }

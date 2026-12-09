@@ -11,6 +11,8 @@ import bayern.kickner.dirl.ssh.ZramUsage
 import bayern.kickner.dirl.ssh.authorizedKeysCommand
 import bayern.kickner.dirl.ssh.authorizedKeysLine
 import bayern.kickner.dirl.ssh.describe
+import bayern.kickner.dirl.ssh.describeKeyExchange
+import bayern.kickner.dirl.ssh.isPostQuantum
 import bayern.kickner.dirl.ssh.normalizeSourceAddress
 import bayern.kickner.dirl.ssh.resolveRoute
 import bayern.kickner.dirl.vault.DEFAULT_OVERVIEW
@@ -169,6 +171,7 @@ fun Route.hostRoutes(dirl: Dirl) {
     get("/hosts/{id}") {
         val (content, host) = hostOr404(dirl) ?: return@get
         val state = dirl.connections.state(host.id)
+        val kex = dirl.connections.keyExchange(host.id)
         val key = content.key(host.keyId)
         val sample = dirl.metrics.latest(host.id)
         call.page(host.name, call.session, Nav.HOSTS) {
@@ -193,7 +196,13 @@ fun Route.hostRoutes(dirl: Dirl) {
                             "Key" to (key?.name ?: "missing"),
                             "Role" to roleOf(host, content),
                             "Tags" to host.tags.joinToString(" ") { "#$it" }.ifEmpty { "none" },
+                            "Key exchange" to (kex?.let(::describeKeyExchange) ?: "not connected yet"),
                         )
+                        if (kex != null && isPostQuantum(kex).not()) p("muted small") {
+                            style = "margin:12px 0 0"
+                            +"This server offers no post-quantum key exchange. A recording of this traffic could be decrypted by a "
+                            +"future quantum computer. OpenSSH 9.9 and newer offer one."
+                        }
                         connectionHint(state)
                         div("btn-row") {
                             style = "margin-top:14px"
