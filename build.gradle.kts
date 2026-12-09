@@ -11,7 +11,7 @@ group = "bayern.kickner"
 version = "1.3.0"
 
 repositories {
-    mavenCentral()git commit -m "Base the Docker image on Corretto 25"
+    mavenCentral()
     maven {
         name = "nexus421MavenReleases"
         url = uri("https://maven.kickner.bayern/releases")
