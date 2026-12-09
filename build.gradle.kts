@@ -8,10 +8,10 @@ plugins {
 }
 
 group = "bayern.kickner"
-version = "1.2.0"
+version = "1.3.0"
 
 repositories {
-    mavenCentral()
+    mavenCentral()git commit -m "Base the Docker image on Corretto 25"
     maven {
         name = "nexus421MavenReleases"
         url = uri("https://maven.kickner.bayern/releases")
