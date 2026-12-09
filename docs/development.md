@@ -181,8 +181,7 @@ Verified:
   the curve25519 fallback).
 - Resetting a host behind a jump host while it streams output keeps the jump host and the other hosts behind it
   connected and leaves no sshj threads behind, in the integration test and in the demo with `top` running.
-- The whole suite on Java 21 as well. Only `LogLineTest` differs there: Java 21 drops leading control characters from
-  the `NumberFormatException` message the test compares, the log line stays clean on both.
+- The whole suite on Java 21 (Debian 13's default and the Docker image) as well as on Java 25.
 - Login against a real Pocket ID instance.
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.
