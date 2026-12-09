@@ -1,8 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     id("com.gradleup.shadow") version "9.6.1"
     application
 }
@@ -18,7 +18,7 @@ repositories {
     }
 }
 
-val ktorVersion = "3.6.1"
+val ktorVersion = "3.6.2"
 
 // Exact versions of every dependency, transitive ones included, are pinned in gradle.lockfile.
 // Update it after a version change, see docs/development.md "Updating dependencies".
@@ -38,9 +38,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-html-jvm:0.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
-    implementation("com.hierynomus:sshj:0.41.2")
+    implementation("com.hierynomus:sshj:0.50.0")
 
-    // sshj pulls BouncyCastle 1.84 and KotNexLib 1.85.2. The BOM lifts every BC module to the same current release
+    // Dirl uses BouncyCastle itself (Argon2, Ed25519). sshj declares it only as optional feature and takes ML-KEM from
+    // it on Java 21, KotNexLib pulls 1.85.2. The BOM lifts every BC module to the same current release
     implementation(platform("org.bouncycastle:bc-jdk18on-bom:1.87"))
     implementation("org.bouncycastle:bcprov-jdk18on")
     implementation("org.bouncycastle:bcpkix-jdk18on")

@@ -48,7 +48,7 @@ The fat JAR is `build/libs/dirl.jar`. After changing dependencies or the Shadow 
 
 ## Toolchain
 
-- Kotlin 2.4.21, Gradle 9.8.1, Shadow 9.6.1. Toolchain Amazon Corretto 25, bytecode and API level 21
+- Kotlin 2.5.0, Gradle 9.9.3, Shadow 9.6.1. Toolchain Amazon Corretto 25, bytecode and API level 21
   (`-Xjdk-release=21`) because the target runs Debian 13's OpenJDK 21.
 - `bayern.kickner` libraries from `https://maven.kickner.bayern/releases`: Klogger 0.5.0 (with SLF4J provider),
   KotNexLib 4.4.1.

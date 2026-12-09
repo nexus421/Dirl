@@ -169,13 +169,14 @@ The terminal WebSocket carries terminal bytes as binary frames, text frames are 
 
 Verified:
 
-- 226 tests, 32 of them against real sshd. They cover every route against the guards, the vault and its key file,
+- 238 tests, 32 of them against real sshd. They cover every route against the guards, the vault and its key file,
   OIDC including a flood of logins and a slow provider, access control including revokes during a request, uploads
   (broken transfers, planted temporary files, kept modes), a hostile SFTP server, the `authorized_keys` lines and the
   command that installs them in real shells, `from=` lists against OpenSSH, snippets and their import, metrics, the
   update check and the log format.
 - Every page in a browser at desktop and phone width, light and dark.
 - `authorized_keys` lines and the `Match` block against OpenSSH 9.2 and 10.2.
+- The fat JAR negotiates `mlkem768x25519-sha256` with OpenSSH 10.2 on Java 21 and 25, ML-KEM from BouncyCastle.
 - Login against a real Pocket ID instance.
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.

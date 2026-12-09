@@ -69,7 +69,9 @@ What you should do:
   new file keeps permissions, owner and group, or the write is refused.
 - Remaining risk, as with `scp`: a symlink as upload target is followed. Do not upload with a privileged login into
   directories that less privileged users can write to.
-- sshj has no post-quantum key exchange, connections use curve25519.
+- Key exchange: sshj offers the post-quantum hybrid `mlkem768x25519-sha256` (ML-KEM-768 with X25519) first, OpenSSH
+  9.9 and newer pick it. Older servers fall back to curve25519. ML-KEM comes from BouncyCastle, also on Java 21. sshj
+  offers no SHA-1, CBC, DSA or other legacy algorithms, a server that only knows those cannot be reached.
 
 ## Limiting a stolen Dirl key
 
