@@ -82,7 +82,7 @@ one machine, see [Network between the proxy and Dirl](#network-between-the-proxy
 
 ### The Docker image
 
-- `ghcr.io/nexus421/dirl` for amd64 and arm64, tagged with the version and `latest`. Same `dirl.jar` on Corretto 21,
+- `ghcr.io/nexus421/dirl` for amd64 and arm64, tagged with the version and `latest`. Same `dirl.jar` on Corretto 25,
   UID 10001, config `/etc/dirl/config.json`, data `/var/lib/dirl`.
 - Base image updates: a daily workflow rebuilds the image of the latest release when Corretto or Amazon Linux has a
   new digest. The rebuild has the same `dirl.jar`, passes the image test and gets the tag `<version>-r2`, `-r3` and so

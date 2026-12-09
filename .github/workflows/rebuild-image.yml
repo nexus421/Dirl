@@ -39,7 +39,7 @@ jobs:
       packages: write
     env:
       # Has to be the FROM line of the Dockerfile, the build replaces it with the digest checked here.
-      BASE: amazoncorretto:21-al2023-headless
+      BASE: amazoncorretto:25-al2023-headless
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Log in to ghcr.io

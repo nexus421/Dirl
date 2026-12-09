@@ -72,7 +72,7 @@ set it to public once in its settings on GitHub.
 
 [rebuild-image.yml](../.github/workflows/rebuild-image.yml) renews the image of the latest release without a new
 release: daily (and by hand, `force` rebuilds without a change) it compares the digest of
-`amazoncorretto:21-al2023-headless` with the label `org.opencontainers.image.base.digest` of the published image.
+`amazoncorretto:25-al2023-headless` with the label `org.opencontainers.image.base.digest` of the published image.
 On a difference it checks out the tag of the latest release, downloads its `dirl.jar` (checked against the sum),
 builds the image on exactly that digest, logs `java -version`, runs `dockerImageTest` and pushes `<version>-r<n>`,
 `<version>` and `latest`. GitHub turns schedules off after 60 days without repository activity, watch for its mail
@@ -181,7 +181,7 @@ Verified:
   the curve25519 fallback).
 - Resetting a host behind a jump host while it streams output keeps the jump host and the other hosts behind it
   connected and leaves no sshj threads behind, in the integration test and in the demo with `top` running.
-- The whole suite on Java 21 (Debian 13's default and the Docker image) as well as on Java 25.
+- The whole suite on Java 21 (Debian 13's default) as well as on Java 25 (the Docker image).
 - Login against a real Pocket ID instance.
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.

@@ -4,7 +4,7 @@
 # The base image is not pinned here on purpose: every build picks up the current security updates of Corretto and
 # Amazon Linux. The workflows replace this FROM by its digest and label the image with it (release.yml for a release,
 # rebuild-image.yml renews the image of the latest release when the digest changes).
-FROM amazoncorretto:21-al2023-headless
+FROM amazoncorretto:25-al2023-headless
 
 ARG VERSION=dev
 

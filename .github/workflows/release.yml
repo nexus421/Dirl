@@ -102,7 +102,7 @@ jobs:
           tags=(--tag "$image:$version")
           if [ "$PRERELEASE" != "true" ]; then tags+=(--tag "$image:latest"); fi
           # Same pinning and label as rebuild-image.yml, so that it only rebuilds once the base image changes.
-          base="amazoncorretto:21-al2023-headless"
+          base="amazoncorretto:25-al2023-headless"
           digest="$(docker buildx imagetools inspect "$base" --format '{{json .Manifest}}' | jq -r .digest)"
           if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "::error::Could not read the digest of $base"
