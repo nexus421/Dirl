@@ -55,7 +55,8 @@ What you should do:
 - Host keys: trust on first use with the `SHA256:` fingerprint, pinned per host. A different key blocks the host and
   is audited. Changing address, port or jump host removes the pin.
 - Jump hosts: up to two hops, each checks its own pin, cycles are rejected. A "jump host only" offers no terminal,
-  files or metrics.
+  files or metrics. Closing the connection to a host behind a jump host closes its tunnel channel on the jump host as
+  well, and output still on its way cannot end the jump connection or the other hosts behind it.
 - All Dirl users log in with the same account per host, so a tmux session of the same name is shared. That is
   deliberate, the users share that account anyway.
 - A compromised server is treated as an attacker. Everything read from it is capped so it cannot exhaust the heap

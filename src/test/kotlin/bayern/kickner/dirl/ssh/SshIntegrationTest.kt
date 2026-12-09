@@ -368,6 +368,58 @@ class SshIntegrationTest {
         assertEquals(3, audited().size)
     }
 
+    /** Live sshj threads (reader and keepalive per connection), to find connections that were not cleaned up. */
+    private fun sshjThreads() = Thread.getAllStackTraces().keys.count { it.isAlive && it.name.startsWith("sshj-") }
+
+    @Test
+    fun `resetting a host behind a jump host leaves the jump host and the other hosts behind it alone`(): Unit = runBlocking {
+        val jumpServer = sshd()
+        val aServer = sshd()
+        val bServer = sshd()
+        val key = newKey()
+        val jump = addHost("jump", jumpServer.port, key.id, pin = PinnedHostKey("ssh-ed25519", jumpServer.hostKeyFingerprint, now), jumpOnly = true)
+        val a = addHost("a", aServer.port, key.id, jumpHostId = jump.id, pin = PinnedHostKey("ssh-ed25519", aServer.hostKeyFingerprint, now))
+        val b = addHost("b", bServer.port, key.id, jumpHostId = jump.id, pin = PinnedHostKey("ssh-ed25519", bServer.hostKeyFingerprint, now))
+        val hosts = dirl.vault.content!!.hosts
+        jumpServer.authorize(authorizedKeysLine(jump, key, hosts, "127.0.0.1"))
+        aServer.authorize(authorizedKeysLine(a, key, hosts, "127.0.0.1"))
+        bServer.authorize(authorizedKeysLine(b, key, hosts, "127.0.0.1"))
+
+        val aClient = (dirl.connections.connection(a.id) as ResultOf2.Success).value
+        val jumpClient = (dirl.connections.connection(jump.id) as ResultOf2.Success).value
+        assertIs<ResultOf2.Success<*>>(dirl.connections.connection(b.id))
+        // Like an open terminal on A: a session that runs the whole time.
+        val busy = aClient.startSession()
+        val cat = busy.exec("cat")
+        val threads = sshjThreads()
+
+        // B is reset while it streams output, like a terminal running top during "Connect now", an edit of the host or
+        // the close when nobody uses Dirl. Before the fix the data still on its way after the local EOF killed the
+        // jump connection, and A with it.
+        repeat(10) { round ->
+            val streaming = (dirl.connections.connection(b.id) as ResultOf2.Success).value.startSession().exec("yes b-$round")
+            streaming.inputStream.readNBytes(1024)
+            dirl.connections.reset(b.id)
+            val again = dirl.connections.connection(b.id)
+            assertIs<ResultOf2.Success<SSHClient>>(again, "round $round: $again")
+            assertTrue(exec(again.value, "echo b-$round").contains("b-$round"), "round $round: b answers")
+        }
+
+        assertSame(jumpClient, (dirl.connections.connection(jump.id) as ResultOf2.Success).value, "the jump connection was never replaced")
+        assertSame(aClient, (dirl.connections.connection(a.id) as ResultOf2.Success).value, "the connection to A was never replaced")
+        assertTrue(busy.isOpen, "the running session on A survived")
+        cat.outputStream.apply { write("still-there\n".toByteArray()); flush() }
+        val echoed = ByteArray(12).also { cat.inputStream.readNBytes(it, 0, it.size) }.decodeToString()
+        assertEquals("still-there\n", echoed)
+        busy.close()
+        assertTrue(exec(aClient, "echo a-ok").contains("a-ok"))
+
+        // Every round left nothing behind: the old connections to B ended their reader and keepalive threads.
+        val deadline = System.currentTimeMillis() + 5_000
+        while (sshjThreads() > threads && System.currentTimeMillis() < deadline) delay(50)
+        assertEquals(threads, sshjThreads(), "sshj threads after 10 resets")
+    }
+
     @Test
     fun `targets behind a restricted jump host are reachable, the jump host itself runs no commands`(): Unit = runBlocking {
         val jumpServer = sshd()

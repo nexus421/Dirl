@@ -169,7 +169,7 @@ The terminal WebSocket carries terminal bytes as binary frames, text frames are 
 
 Verified:
 
-- 243 tests, 33 of them against real sshd. They cover every route against the guards, the vault and its key file,
+- 245 tests, 34 of them against real sshd. They cover every route against the guards, the vault and its key file,
   a vault written by 1.2.0, OIDC including a flood of logins and a slow provider, access control including revokes
   during a request, uploads (broken transfers, planted temporary files, kept modes), a hostile SFTP server, the
   `authorized_keys` lines and the command that installs them in real shells, `from=` lists against OpenSSH, snippets
@@ -179,6 +179,10 @@ Verified:
 - The fat JAR negotiates `mlkem768x25519-sha256` with OpenSSH 10.2 on Java 21 and 25, ML-KEM from BouncyCastle. The
   integration tests check it for a direct host and through a jump host (with an OpenSSH older than 9.9 they expect
   the curve25519 fallback).
+- Resetting a host behind a jump host while it streams output keeps the jump host and the other hosts behind it
+  connected and leaves no sshj threads behind, in the integration test and in the demo with `top` running.
+- The whole suite on Java 21 as well. Only `LogLineTest` differs there: Java 21 drops leading control characters from
+  the `NumberFormatException` message the test compares, the log line stays clean on both.
 - Login against a real Pocket ID instance.
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.

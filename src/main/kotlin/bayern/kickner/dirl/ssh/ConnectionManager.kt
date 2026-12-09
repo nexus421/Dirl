@@ -20,12 +20,17 @@ import net.schmizz.keepalive.KeepAliveProvider
 import net.schmizz.keepalive.KeepAliveRunner
 import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.SSHClient
+import net.schmizz.sshj.connection.channel.Channel
 import net.schmizz.sshj.connection.channel.OpenFailException
+import net.schmizz.sshj.connection.channel.direct.DirectConnection
 import net.schmizz.sshj.transport.verification.HostKeyVerifier
 import net.schmizz.sshj.userauth.UserAuthException
+import java.io.FilterInputStream
+import java.io.InputStream
 import java.security.PublicKey
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 import kotlin.math.min
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -137,6 +142,10 @@ class ConnectionManager(
         @Volatile
         var client: SSHClient? = null
 
+        /** The channel on the jump host's connection that [client] runs through, `null` for a direct connection. */
+        @Volatile
+        var tunnel: DirectConnection? = null
+
         /** Key exchange method of the last successful connection, kept while the connection is closed. */
         @Volatile
         var keyExchange: String? = null
@@ -214,7 +223,7 @@ class ConnectionManager(
 
     /** Closes the connection of [hostId] and clears its failure counters and stop state. */
     fun reset(hostId: String) {
-        entries.remove(hostId)?.client?.let { closeQuietly(it) }
+        entries.remove(hostId)?.let { entry -> entry.client?.let { closeQuietly(it, entry.tunnel) } }
     }
 
     /** Closes the connection of [hostId] and of every host tunneling through it, e.g. after an edit. */
@@ -236,9 +245,11 @@ class ConnectionManager(
         var closed = 0
         entries.values.forEach { entry ->
             val client = entry.client ?: return@forEach
+            val tunnel = entry.tunnel
             entry.client = null
+            entry.tunnel = null
             if (entry.state is ConnectionState.Connected) entry.state = ConnectionState.Idle
-            closeQuietly(client)
+            closeQuietly(client, tunnel)
             closed++
         }
         if (closed > 0) infoLog { "Closed $closed SSH connection(s), nobody uses Dirl" }
@@ -251,6 +262,9 @@ class ConnectionManager(
     }
 
     private suspend fun connect(entry: Entry, host: Host, jump: SSHClient?): ResultOf2<SSHClient, ConnectionState> {
+        // A connection behind a jump host that died on its own may have left its channel open on the jump host.
+        entry.tunnel?.let(::closeTunnel)
+        entry.tunnel = null
         val key = vault.content?.key(host.keyId) ?: return fail(entry, host, "Key missing")
         val verifier = PinningVerifier(host.pinnedHostKey)
         val client = newClient(verifier)
@@ -258,22 +272,27 @@ class ConnectionManager(
         val negotiated = AtomicReference<String?>()
         client.addAlgorithmsVerifier { negotiated.set(it.keyExchangeAlgorithm); true }
 
+        var tunnel: DirectConnection? = null
         val outcome = withContext(Dispatchers.IO) {
             runCatching {
                 if (jump == null) client.connect(host.address, host.port)
-                else client.connectVia(jump.newDirectConnection(host.address, host.port))
+                else {
+                    val direct = jump.newDirectConnection(host.address, host.port).also { tunnel = it }
+                    client.connectVia(Tunnel(direct), host.address, host.port)
+                }
                 client.authPublickey(host.username, client.loadKeys(key.privateKeyPem, null, null))
             }
         }
 
         val error = outcome.exceptionOrNull()
         if (error == null) {
+            entry.tunnel = tunnel
             entry.client = client
             // reset() does not wait for a running connect, it only drops the entry from the map. A client finished
             // after that would belong to nobody and stay open, even after sealing. Setting the client first and
             // checking second means either reset() sees the client and closes it, or this check sees the drop.
             if (entries[host.id] !== entry) {
-                closeQuietly(client)
+                closeQuietly(client, tunnel)
                 infoLog { "Connection to ${host.name} was reset while connecting, closed" }
                 return ResultOf2.Failure(ConnectionState.Idle)
             }
@@ -287,7 +306,7 @@ class ConnectionManager(
             return ResultOf2.Success(client)
         }
 
-        closeQuietly(client)
+        closeQuietly(client, tunnel)
         val seen = verifier.seen
         val pinned = host.pinnedHostKey
         return when {
@@ -337,9 +356,40 @@ class ConnectionManager(
         }
     }
 
-    private fun closeQuietly(client: SSHClient) {
+    /** Disconnects [client] and closes the [tunnel] it ran through, if it ran through a jump host. */
+    private fun closeQuietly(client: SSHClient, tunnel: DirectConnection?) {
         quietly { client.disconnect() }
+        // After the disconnect, so sshj's DISCONNECT still went through the tunnel to the target.
+        tunnel?.let(::closeTunnel)
     }
+
+    /**
+     * Closes a tunnel channel on its jump host's connection. `close()` waits for the jump host's confirmation, up to
+     * the connection timeout if the jump host hangs, so it runs in the background: nobody who disconnects, resets or
+     * seals waits for it, and the hosts closed after it are not held up.
+     */
+    private fun closeTunnel(tunnel: DirectConnection) {
+        thread(isDaemon = true, name = "dirl-tunnel-close") { quietly { tunnel.close() } }
+    }
+}
+
+/**
+ * The tunnel a host behind a jump host runs through, handed to sshj's `connectVia`.
+ *
+ * sshj's `SocketClient.disconnect()` closes the tunnel's input stream, which only marks the channel as ended and never
+ * closes it. Data the target still sends, such as the rest of a running terminal's output, then arrives on the jump
+ * host's connection for a stream marked as ended. sshj throws in the jump host's reader thread, which ends the whole
+ * jump connection and with it every other host behind that jump host. Here `close()` of the input stream does
+ * nothing, data arriving after the disconnect waits in the channel's buffer (bounded by its window), and
+ * [ConnectionManager] closes the channel itself, which also sends the `SSH_MSG_CHANNEL_CLOSE` sshj never sent.
+ * The reader thread of the target's connection still ends: sshj interrupts it on disconnect.
+ */
+private class Tunnel(private val direct: DirectConnection) : Channel by direct {
+    private val input = object : FilterInputStream(direct.inputStream) {
+        override fun close() {}
+    }
+
+    override fun getInputStream(): InputStream = input
 }
 
 /** Longest connect failure reason that is kept, longer ones are cut. */
