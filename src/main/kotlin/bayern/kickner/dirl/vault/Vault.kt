@@ -521,7 +521,9 @@ class Vault(
 
     private fun notifyListeners() {
         val current = state
-        listeners.forEach { listener -> runCatching { listener(current) } }
+        listeners.forEach { listener ->
+            runCatching { listener(current) }.onFailure { warnLog { "A vault state listener failed: ${it.message}" } }
+        }
     }
 
     companion object {

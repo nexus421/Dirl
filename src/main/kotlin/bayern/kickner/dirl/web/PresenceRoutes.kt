@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.quietly
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
@@ -33,7 +34,7 @@ fun Route.presenceRoutes(dirl: Dirl, checkEvery: Duration = 30.seconds) {
             }
         }
         // Nothing is expected from the browser, whatever arrives is dropped until the socket closes.
-        runCatching { incoming.consumeEach { } }
+        quietly { incoming.consumeEach { } }
         watchdog.cancel()
     }
 }

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.dirl.quietly
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.connection.channel.direct.Session
 import net.schmizz.sshj.connection.channel.direct.SessionFactory
@@ -29,7 +30,7 @@ const val MAX_LIST_BYTES = 16L * 1024 * 1024
  */
 fun SSHClient.openSftp(maxTotalBytes: Long = Long.MAX_VALUE): SFTPClient {
     val engine = SFTPEngine(LimitedSessions(this, maxTotalBytes))
-    return runCatching { SFTPClient(engine.init()) }.onFailure { runCatching { engine.close() } }.getOrThrow()
+    return runCatching { SFTPClient(engine.init()) }.onFailure { quietly { engine.close() } }.getOrThrow()
 }
 
 /** Hands out sessions whose `sftp` subsystem reads through [SftpPacketLimit]. */

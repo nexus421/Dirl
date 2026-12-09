@@ -1,6 +1,7 @@
 package bayern.kickner.dirl.web
 
 import bayern.kickner.dirl.audit.AuditAction
+import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.ssh.ConnectionState
 import bayern.kickner.dirl.ssh.describe
 import bayern.kickner.dirl.ssh.describeChannelError
@@ -158,7 +159,7 @@ fun Route.terminalRoutes(dirl: Dirl) {
                     runCatching { session.allocatePTY("xterm-256color", cols, rows, 0, 0, emptyMap<PTYMode, Int>()) }
                         .getOrElse { error("The server refused a terminal. The authorized_keys line needs pty, see the host page.") }
                     session.startShell()
-                }.onFailure { runCatching { session.close() } }.getOrThrow()
+                }.onFailure { quietly { session.close() } }.getOrThrow()
                 session to shell
             }
         }
@@ -219,8 +220,8 @@ fun Route.terminalRoutes(dirl: Dirl) {
         watchdog.cancel()
         reader.cancel()
         withContext(Dispatchers.IO) {
-            runCatching { shell.close() }
-            runCatching { sshSession.close() }
+            quietly { shell.close() }
+            quietly { sshSession.close() }
         }
         dirl.audit.record(actor, AuditAction.TERMINAL_CLOSED, host.name)
     }

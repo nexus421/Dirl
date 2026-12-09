@@ -1,6 +1,7 @@
 package bayern.kickner.dirl
 
 import bayern.kickner.klogger.KLogger
+import bayern.kickner.klogger.staticLog
 import java.io.File
 import java.io.InputStream
 import java.nio.file.Files
@@ -10,6 +11,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
+
+private const val TAG = "Common"
 
 /**
  * Format of every timestamp this project prints, e.g. `15.10.2026 19:40:12 CEST`. Pinned to [Locale.ENGLISH] so the
@@ -50,14 +53,25 @@ fun ByteArray.wipe() = fill(0)
 fun CharArray.wipe() = fill('\u0000')
 
 /**
+ * Runs [block] and drops any failure. Only for cleanup where an error changes nothing, such as closing a channel the
+ * server already closed. A failure somebody should learn about is logged or returned instead.
+ */
+inline fun quietly(block: () -> Unit) {
+    val _ = runCatching(block)
+}
+
+/**
  * Limits [file] to its owner (`0600`). Defense in depth next to `UMask=0077` in the systemd unit, ignored on file
- * systems without POSIX permissions.
+ * systems without POSIX permissions. Any other failure is logged, the file would stay readable for others.
  */
 fun restrictToOwner(file: File) {
     runCatching {
         Files.setPosixFilePermissions(
             file.toPath(), setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)
         )
+    }.onFailure {
+        if (it is UnsupportedOperationException) return
+        staticLog(KLogger.Level.WARN, TAG) { "Could not limit ${file.name} to its owner: ${it.message}" }
     }
 }
 

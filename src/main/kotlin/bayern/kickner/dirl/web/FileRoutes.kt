@@ -2,6 +2,7 @@ package bayern.kickner.dirl.web
 
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.formatTimestamp
+import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.randomToken
 import bayern.kickner.dirl.ssh.MAX_LIST_BYTES
 import bayern.kickner.dirl.ssh.describe
@@ -170,8 +171,8 @@ fun Route.fileRoutes(dirl: Dirl) {
                 // read per round trip, like the upload's writes.
                 remote.ReadAheadRemoteFileInputStream(16).use { it.copyTo(this, 32 * 1024) }
             } finally {
-                runCatching { remote.close() }
-                runCatching { sftp.close() }
+                quietly { remote.close() }
+                quietly { sftp.close() }
             }
         }
     }
@@ -384,7 +385,7 @@ fun listDirectory(sftp: SFTPClient, dir: String, max: Int = MAX_LIST_ENTRIES): L
     }.onFailure { error ->
         // A failed read ends sshj's reader thread, a CLOSE would wait 30 seconds for an answer nobody reads. Closing
         // the whole channel, as the caller does, releases the handle on the server as well.
-        if (error !is IOException) runCatching { listing.close() }
+        if (error !is IOException) quietly { listing.close() }
     }.getOrThrow()
     listing.close()
     return entries
@@ -543,7 +544,7 @@ private fun resolveLink(sftp: SFTPClient, path: String): String {
 }
 
 private fun discardAndThrow(sftp: SFTPClient, tmp: String, error: Throwable): Nothing {
-    runCatching { sftp.rm(tmp) }
+    quietly { sftp.rm(tmp) }
     throw error
 }
 

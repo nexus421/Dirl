@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.klogger.warnLog
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
@@ -45,7 +46,9 @@ class Presence(
     suspend fun <T> hold(block: suspend () -> T): T {
         val arrived = present.not()
         running.incrementAndGet()
-        if (arrived) arrivals.forEach { listener -> runCatching { listener() } }
+        if (arrived) arrivals.forEach { listener ->
+            runCatching { listener() }.onFailure { warnLog { "An arrival listener failed: ${it.message}" } }
+        }
         try {
             return block()
         } finally {

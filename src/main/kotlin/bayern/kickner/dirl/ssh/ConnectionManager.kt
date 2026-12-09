@@ -4,6 +4,7 @@ import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.audit.AuditLog
 import bayern.kickner.dirl.cleanText
+import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.PinnedHostKey
 import bayern.kickner.dirl.vault.Vault
@@ -312,7 +313,7 @@ class ConnectionManager(
     }
 
     private fun closeQuietly(client: SSHClient) {
-        runCatching { client.disconnect() }
+        quietly { client.disconnect() }
     }
 }
 

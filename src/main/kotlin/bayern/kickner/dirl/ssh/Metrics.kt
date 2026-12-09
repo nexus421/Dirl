@@ -1,6 +1,7 @@
 package bayern.kickner.dirl.ssh
 
 import bayern.kickner.dirl.cleanText
+import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.readAtMost
 import bayern.kickner.dirl.vault.Vault
 import bayern.kickner.dirl.vault.VaultState
@@ -325,7 +326,7 @@ suspend fun roundTripMillis(client: SSHClient): Double? = runCatching {
     runInterruptible {
         val start = System.nanoTime()
         val promise = client.connection.sendGlobalRequest("keepalive@openssh.com", true, ByteArray(0))
-        runCatching { promise.tryRetrieve(ROUND_TRIP_TIMEOUT.inWholeMilliseconds, TimeUnit.MILLISECONDS) }
+        quietly { promise.tryRetrieve(ROUND_TRIP_TIMEOUT.inWholeMilliseconds, TimeUnit.MILLISECONDS) }
         val millis = (System.nanoTime() - start) / 1_000_000.0
         // A lost connection fulfills the promise with an error as well, that is no answer.
         millis.takeIf { promise.isFulfilled && client.isConnected }
