@@ -1,7 +1,7 @@
 # Dirl
 
 [![Build](https://github.com/nexus421/Dirl/actions/workflows/build.yml/badge.svg)](https://github.com/nexus421/Dirl/actions/workflows/build.yml)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
 ![JDK](https://img.shields.io/badge/JDK-21%2B-ED8B00?logo=openjdk&logoColor=white)
 ![Ktor](https://img.shields.io/badge/Ktor-3.6-087CFA?logo=ktor&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)

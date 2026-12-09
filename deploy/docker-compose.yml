@@ -4,7 +4,7 @@
 # owned by UID 10001. TLS stays with your reverse proxy, it forwards publicUrl to 127.0.0.1:8080.
 services:
   dirl:
-    # latest is the newest release. For a fixed release use its version, e.g. ghcr.io/nexus421/dirl:0.6.0
+    # latest is the newest release. For a fixed release use its version, e.g. ghcr.io/nexus421/dirl:1.3.0
     image: ghcr.io/nexus421/dirl:latest
     restart: unless-stopped
     ports:
