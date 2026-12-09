@@ -67,7 +67,7 @@ As a service with systemd or Docker see [Deployment](docs/deployment.md). Withou
 - [Deployment](docs/deployment.md): systemd, Docker, reverse proxy, backups
 - [Security](docs/security.md): what Dirl protects and what you should do
 - [Development](docs/development.md): build, tests, release, endpoints
-- [Concept](termix-eigenbau-konzept.md) (German): design decisions and reasoning
+- [Concept](docs/termix-eigenbau-konzept.md) (German): design decisions and reasoning
 
 ## Why Dirl
 

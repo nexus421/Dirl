@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Dirl, a self-hosted web SSH client (Kotlin, Ktor CIO, sshj, xterm.js) that replaces Termix. Everything is managed in
 the browser, the config file only holds what is needed before login. The German concept
-[termix-eigenbau-konzept.md](termix-eigenbau-konzept.md) is the source of the design decisions. [README.md](README.md)
-is the short project page (screenshots, features, quick start), the details live in [docs/](docs): usage,
-configuration, deployment, security and development (tests, dependencies, project layout, endpoints, verification
-status). Read the concept and [docs/security.md](docs/security.md) before changing security-relevant code (vault,
-auth, access control, web guards, host key handling).
+[docs/termix-eigenbau-konzept.md](docs/termix-eigenbau-konzept.md) is the source of the design decisions.
+[README.md](README.md) is the short project page (screenshots, features, quick start), the details live in
+[docs/](docs): usage, configuration, deployment, security and development (tests, dependencies, project layout,
+endpoints, verification status). Read the concept and [docs/security.md](docs/security.md) before changing
+security-relevant code (vault, auth, access control, web guards, host key handling).
 
 ## Commands
 
@@ -26,7 +26,8 @@ Use the Gradle wrapper.
 
 `devRun` starts Dirl on `http://localhost:18080` with the mock OIDC provider from the test sources (port 18081),
 data in `build/dev`. `demoRun` starts it on port 18090 with demo hosts on local sshd instances, see
-docs/development.md. `.claude/launch.json` has them as `dirl-dev` and `dirl-demo` for the browser preview.
+docs/development.md. The local `.claude/launch.json` (ignored by git) has them as `dirl-dev` and `dirl-demo` for the
+browser preview.
 
 ```bash
 DIRL_SSHD_ROOT=/path/to/unpacked/openssh-server ./gradlew test
