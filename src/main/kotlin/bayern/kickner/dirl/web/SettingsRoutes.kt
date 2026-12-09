@@ -175,7 +175,8 @@ fun Route.settingsRoutes(dirl: Dirl) {
     get("/audit") {
         val query = call.request.queryParameters["q"].orEmpty().trim()
         val entries = dirl.audit.tail(1000).filter { e ->
-            query.isEmpty() || listOf(e.name, e.sub, e.action.name, e.host.orEmpty(), e.detail.orEmpty()).any { it.contains(query, ignoreCase = true) }
+            query.isEmpty() || listOf(e.name, e.sub, e.action.name, actionLabel(e.action), e.host.orEmpty(), e.detail.orEmpty())
+                .any { it.contains(query, ignoreCase = true) }
         }.take(300)
         call.page("Audit log", call.session, Nav.AUDIT) {
             pageHeader("Audit log", "Every login, change and connection. The full log is audit.jsonl in the data directory.")
@@ -199,7 +200,7 @@ fun Route.settingsRoutes(dirl: Dirl) {
                                 tr {
                                     td("nowrap") { +(runCatching { formatTimestamp(Instant.parse(e.time).toEpochMilli()) }.getOrDefault(e.time)) }
                                     td { +e.name }
-                                    td { span("pill ${auditKind(e.action)}".trim()) { +e.action.name.lowercase().replace('_', ' ') } }
+                                    td { span("pill ${auditKind(e.action)}".trim()) { +actionLabel(e.action) } }
                                     td { +e.host.orEmpty() }
                                     td("muted small") { +e.detail.orEmpty() }
                                 }
@@ -211,6 +212,9 @@ fun Route.settingsRoutes(dirl: Dirl) {
         }
     }
 }
+
+/** How the audit page shows [action], e.g. `key exchange`. The filter matches this as well as the enum name. */
+private fun actionLabel(action: AuditAction): String = action.name.lowercase().replace('_', ' ')
 
 private fun auditKind(action: AuditAction): String = when (action) {
     AuditAction.LOGIN_REJECTED, AuditAction.VAULT_UNLOCK_FAILED, AuditAction.HOST_KEY_MISMATCH, AuditAction.CONNECTION_STOPPED -> "warn"
