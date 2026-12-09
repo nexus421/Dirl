@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.config.AppConfig
@@ -20,7 +21,6 @@ import io.ktor.server.engine.*
 import io.ktor.server.testing.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.*
-import kotnexlib.ResultOf2
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.connection.channel.forwarded.RemotePortForwarder
 import net.schmizz.sshj.connection.channel.forwarded.SocketForwardingConnectListener

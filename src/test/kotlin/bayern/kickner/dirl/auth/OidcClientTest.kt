@@ -1,8 +1,8 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.config.OidcConfig
 import com.sun.net.httpserver.HttpServer
-import kotnexlib.ResultOf2
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.URI

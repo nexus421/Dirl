@@ -23,8 +23,6 @@ import io.ktor.server.engine.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotnexlib.ArgsInterpreter
-import kotnexlib.ResultOf2
 import java.io.File
 import java.net.BindException
 import kotlin.system.exitProcess
@@ -32,6 +30,12 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 private const val TAG = "Main"
+
+/** The value of the first `key=value` argument with [key], `null` without one. */
+private fun argValue(args: Array<String>, key: String): String? = args.firstNotNullOfOrNull { arg ->
+    val parts = arg.split('=', limit = 2)
+    if (parts.first() == key) parts.getOrNull(1) else null
+}
 
 /** Default location of the config file. */
 const val DEFAULT_CONFIG_PATH = "/etc/dirl/config.json"
@@ -49,8 +53,7 @@ const val EXIT_CONFIG = 78
  * Exit codes: `0` success, `1` unexpected failure, [EXIT_CONFIG] for a broken config or an unusable port.
  */
 fun main(args: Array<String>) {
-    val arguments = ArgsInterpreter(args)
-    val configFile = File(arguments.getValue("config") ?: DEFAULT_CONFIG_PATH)
+    val configFile = File(argValue(args, "config") ?: DEFAULT_CONFIG_PATH)
 
     val config = when (val loaded = loadConfig(configFile)) {
         is ResultOf2.Success -> loaded.value

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.formatTimestamp
 import bayern.kickner.dirl.quietly
@@ -22,7 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.html.*
-import kotnexlib.ResultOf2
 import net.schmizz.sshj.sftp.*
 import java.io.IOException
 import java.io.InputStream

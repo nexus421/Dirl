@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.audit.AuditLog
@@ -11,7 +12,6 @@ import bayern.kickner.dirl.vault.VaultState
 import bayern.kickner.klogger.warnLog
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption

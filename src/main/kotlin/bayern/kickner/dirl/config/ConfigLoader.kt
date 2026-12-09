@@ -1,8 +1,8 @@
 package bayern.kickner.dirl.config
 
+import bayern.kickner.dirl.ResultOf2
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import java.io.File
 import java.net.URI
 

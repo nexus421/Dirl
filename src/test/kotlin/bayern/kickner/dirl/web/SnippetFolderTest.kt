@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.config.AppConfig
@@ -18,7 +19,6 @@ import io.ktor.http.parameters
 import io.ktor.http.parametersOf
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import kotnexlib.ResultOf2
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals

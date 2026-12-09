@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.vault
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.audit.AuditLog
@@ -11,7 +12,6 @@ import bayern.kickner.dirl.wipe
 import bayern.kickner.klogger.infoLog
 import bayern.kickner.klogger.warnLog
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.crypto.SecretKey

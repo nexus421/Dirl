@@ -1,7 +1,7 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.toBase64Url
-import kotnexlib.ResultOf2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

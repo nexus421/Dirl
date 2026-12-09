@@ -1,11 +1,11 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.readAtMost
 import bayern.kickner.dirl.vault.DEFAULT_OVERVIEW
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.OverviewMetric
 import bayern.kickner.dirl.vault.VaultContent
-import kotnexlib.ResultOf2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

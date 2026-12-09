@@ -1,10 +1,10 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.newId
 import bayern.kickner.dirl.secureRandom
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.SshKey
-import kotnexlib.ResultOf2
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.common.Buffer
 import net.schmizz.sshj.common.KeyType

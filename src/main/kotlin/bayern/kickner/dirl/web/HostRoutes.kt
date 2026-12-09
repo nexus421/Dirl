@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.formatTimestamp
 import bayern.kickner.dirl.newId
@@ -52,7 +53,6 @@ import kotlinx.html.title
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
-import kotnexlib.ResultOf2
 import java.net.URLEncoder
 import kotlin.math.roundToInt
 

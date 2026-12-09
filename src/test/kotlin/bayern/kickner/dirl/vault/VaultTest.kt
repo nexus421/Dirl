@@ -1,12 +1,12 @@
 package bayern.kickner.dirl.vault
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditLog
 import bayern.kickner.dirl.crypto.Aead
 import bayern.kickner.dirl.crypto.KdfParams
 import bayern.kickner.dirl.crypto.deriveKek
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.*

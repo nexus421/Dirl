@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.auth.LoginError
@@ -22,7 +23,6 @@ import kotlinx.html.p
 import kotlinx.html.pre
 import kotlinx.html.span
 import kotlinx.html.style
-import kotnexlib.ResultOf2
 import kotlin.time.Duration.Companion.hours
 
 private const val TAG = "AuthRoutes"

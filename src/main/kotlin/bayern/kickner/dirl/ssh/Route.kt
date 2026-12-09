@@ -1,8 +1,8 @@
 package bayern.kickner.dirl.ssh
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.VaultContent
-import kotnexlib.ResultOf2
 
 /** At most this many jump hosts between Dirl and a target. */
 const val MAX_JUMP_HOSTS = 2

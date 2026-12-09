@@ -1,10 +1,10 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.cleanText
 import bayern.kickner.dirl.vault.Snippet
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
-import kotnexlib.ResultOf2
 
 /** Version of the snippet file format, the value of [SnippetFile.dirlSnippets]. */
 const val SNIPPET_FORMAT_VERSION = 1

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.ssh.ConnectionState
@@ -16,7 +17,6 @@ import kotlinx.coroutines.*
 import kotlinx.html.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import net.schmizz.sshj.connection.channel.direct.PTYMode
 import kotlin.time.Duration.Companion.seconds
 

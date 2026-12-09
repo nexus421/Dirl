@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.newId
 import bayern.kickner.dirl.vault.Snippet
@@ -15,7 +16,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.html.*
 import kotlinx.io.readByteArray
-import kotnexlib.ResultOf2
 import java.time.LocalDate
 
 /** Longest snippet accepted. Snippets are commands, not scripts to upload. */

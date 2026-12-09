@@ -50,9 +50,9 @@ The fat JAR is `build/libs/dirl.jar`. After changing dependencies or the Shadow 
 
 - Kotlin 2.5.0, Gradle 9.9.3, Shadow 9.6.1. Toolchain Amazon Corretto 25, bytecode and API level 21
   (`-Xjdk-release=21`) because the target runs Debian 13's OpenJDK 21.
-- `bayern.kickner` libraries from `https://maven.kickner.bayern/releases`: Klogger 0.5.0 (with SLF4J provider),
-  KotNexLib 4.4.1.
-- BouncyCastle is pinned to 1.87 through its BOM, sshj and KotNexLib pull older versions.
+- Klogger 0.5.0 (with SLF4J provider) from `https://maven.kickner.bayern/releases`.
+- BouncyCastle is pinned to 1.87 through its BOM. Dirl uses it directly (Argon2, Ed25519), sshj only as optional
+  feature (ML-KEM).
 - `BuildConfig` (`VERSION`, `BUILD_TIME`) is generated into `build/` on every build, never commit it.
 - xterm.js and addon-fit are vendored under `src/main/resources/static/vendor/xterm` with `SHA256SUMS`. Update them
   from the npm tarballs and verify the registry integrity value.
@@ -70,7 +70,8 @@ Security invariants, keep them when adding code:
   every non-GET request and every WebSocket upgrade. Keep `Referrer-Policy: same-origin`, `no-referrer` makes browsers send `Origin: null` on form posts.
 - Never `unsafe {}` or raw HTML in kotlinx.html, never `innerHTML` in JavaScript, no inline scripts (CSP). Success
   messages after a redirect go through the fixed `?done=` keys in `web/Layout.kt`, never through text in the URL.
-- Always create the GCM nonce yourself (`crypto.Aead.seal`), never use KotNexLib's default nonce argument.
+- Encryption goes through `crypto.Aead`, `seal` creates a new random nonce for every encryption. The vault format is
+  fixed since 1.0.0, `VaultFixtureTest` opens a vault written by 1.2.0 and must stay green.
 - Never log terminal data, passphrases, keys or tokens. Audit actions go through `AuditLog.record`.
 - Host keys are pinned per host ID and a mismatch is never accepted automatically.
 - Connection attempts go through `ConnectionManager.connection`, which enforces backoff and the stop after three

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.config.AppConfig
@@ -636,7 +637,7 @@ class WebTest {
     @Test
     fun `the example config from the quick start is valid`() {
         val loaded = bayern.kickner.dirl.config.loadConfig(java.io.File("config.example.json"))
-        assertIs<kotnexlib.ResultOf2.Success<AppConfig>>(loaded, "config.example.json: $loaded")
+        assertIs<ResultOf2.Success<AppConfig>>(loaded, "config.example.json: $loaded")
     }
 
     @Test
@@ -701,7 +702,7 @@ class WebTest {
         val keyConfig = config.copy(dataDir = keyDir.absolutePath, unlockMode = UnlockMode.KEYFILE, keyFile = keyFile.absolutePath)
         createDirl(keyConfig, keyDir).vault.setup(passphrase.toCharArray(), actor)
         keyFile.delete()
-        val noKey = createDirl(keyConfig, keyDir).also { assertIs<kotnexlib.ResultOf2.Failure<*>>(it.vault.unlockWithKeyFile()) }
+        val noKey = createDirl(keyConfig, keyDir).also { assertIs<ResultOf2.Failure<*>>(it.vault.unlockWithKeyFile()) }
         val failedPage = unlockPage(noKey)
         assertTrue(failedPage.contains(keyFileFailed), failedPage)
         assertTrue(failedPage.contains(restarted))
@@ -709,7 +710,7 @@ class WebTest {
 
         // Key file mode, another key file: the page explains instead of pointing to the log.
         keyFile.writeBytes(ByteArray(32) { 9 })
-        val wrongKey = createDirl(keyConfig, keyDir).also { assertIs<kotnexlib.ResultOf2.Failure<*>>(it.vault.unlockWithKeyFile()) }
+        val wrongKey = createDirl(keyConfig, keyDir).also { assertIs<ResultOf2.Failure<*>>(it.vault.unlockWithKeyFile()) }
         val wrongKeyPage = unlockPage(wrongKey)
         assertTrue(wrongKeyPage.contains("does not open this vault, another key file does"), wrongKeyPage)
         assertTrue(wrongKeyPage.contains("Unlock and re-encrypt"))
@@ -718,7 +719,7 @@ class WebTest {
         // Key file mode, unlocked at startup and then sealed under Settings: no restart, no failed unlock.
         keyFile.writeBytes(ByteArray(32) { 7 })
         val sealedByHand = createDirl(keyConfig, keyDir).also {
-            assertIs<kotnexlib.ResultOf2.Success<*>>(it.vault.unlockWithKeyFile())
+            assertIs<ResultOf2.Success<*>>(it.vault.unlockWithKeyFile())
             it.vault.seal(actor)
         }
         val byHandPage = unlockPage(sealedByHand)

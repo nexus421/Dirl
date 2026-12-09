@@ -1,10 +1,10 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.config.AppConfig
 import bayern.kickner.dirl.config.OidcConfig
 import bayern.kickner.dirl.createDirl
-import kotnexlib.ResultOf2
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.nio.file.Files

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.formatTimestamp
 import bayern.kickner.dirl.ssh.KEY_COMMENT
@@ -28,7 +29,6 @@ import kotlinx.html.form
 import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.summary
-import kotnexlib.ResultOf2
 
 /** Characters an exported key file name may not contain, each becomes `_`. */
 private val unsafeFileNameChar = "[^A-Za-z0-9._-]".toRegex()

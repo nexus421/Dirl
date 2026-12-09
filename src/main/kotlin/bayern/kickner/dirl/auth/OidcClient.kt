@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.cleanText
 import bayern.kickner.dirl.config.OidcConfig
 import bayern.kickner.dirl.config.isLoopback
@@ -10,7 +11,6 @@ import bayern.kickner.klogger.infoLog
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotnexlib.ResultOf2
 import java.net.URI
 import java.net.URLEncoder
 import java.net.http.HttpClient

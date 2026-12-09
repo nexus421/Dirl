@@ -1,8 +1,8 @@
 package bayern.kickner.dirl.auth
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.cleanText
 import kotlinx.serialization.json.*
-import kotnexlib.ResultOf2
 import java.security.MessageDigest
 import java.util.*
 

@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.config.UnlockMode
 import bayern.kickner.dirl.formatTimestamp
 import bayern.kickner.dirl.vault.KeyFileWrap
@@ -35,7 +36,6 @@ import kotlinx.html.label
 import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.summary
-import kotnexlib.ResultOf2
 
 /** Largest vault backup accepted for restore. A vault with hundreds of hosts and keys is far below. */
 private const val MAX_RESTORE_BYTES = 10L * 1024 * 1024

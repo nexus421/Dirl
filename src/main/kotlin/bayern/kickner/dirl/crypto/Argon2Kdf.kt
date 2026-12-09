@@ -1,9 +1,9 @@
 package bayern.kickner.dirl.crypto
 
+import bayern.kickner.dirl.fromBase64ToByteArray
 import bayern.kickner.dirl.secureRandom
+import bayern.kickner.dirl.toBase64
 import kotlinx.serialization.Serializable
-import kotnexlib.fromBase64ToByteArray
-import kotnexlib.toBase64
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import java.security.SecureRandom

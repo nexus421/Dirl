@@ -1,10 +1,10 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.vault.Host
 import io.ktor.http.*
 import io.ktor.server.application.*
 import kotlinx.html.*
-import kotnexlib.ResultOf2
 
 /** Form field of a host's position on the arrange page, followed by the host ID. */
 private const val POSITION_FIELD = "pos-"

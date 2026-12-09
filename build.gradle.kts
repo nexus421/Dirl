@@ -28,7 +28,6 @@ dependencyLocking {
 
 dependencies {
     implementation("bayern.kickner:Klogger:0.5.0")
-    implementation("bayern.kickner:KotNexLib:4.4.1")
 
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-cio:$ktorVersion")
@@ -41,7 +40,7 @@ dependencies {
     implementation("com.hierynomus:sshj:0.50.0")
 
     // Dirl uses BouncyCastle itself (Argon2, Ed25519). sshj declares it only as optional feature and takes ML-KEM from
-    // it on Java 21, KotNexLib pulls 1.85.2. The BOM lifts every BC module to the same current release
+    // it. The BOM keeps every BC module on the same release
     implementation(platform("org.bouncycastle:bc-jdk18on-bom:1.87"))
     implementation("org.bouncycastle:bcprov-jdk18on")
     implementation("org.bouncycastle:bcpkix-jdk18on")

@@ -1,6 +1,7 @@
 package bayern.kickner.dirl.web
 
 import bayern.kickner.dirl.BuildConfig
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.AuditAction
 import bayern.kickner.dirl.auth.RevokeError
 import bayern.kickner.dirl.config.UnlockMode
@@ -37,7 +38,6 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
-import kotnexlib.ResultOf2
 import java.time.Instant
 import java.time.LocalDate
 

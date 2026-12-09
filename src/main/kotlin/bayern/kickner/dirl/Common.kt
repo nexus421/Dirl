@@ -36,6 +36,12 @@ private val base64Url = Base64.getUrlEncoder().withoutPadding()
 /** Encodes as URL-safe Base64 without padding. */
 fun ByteArray.toBase64Url(): String = base64Url.encodeToString(this)
 
+/** Encodes as standard Base64 with padding, the encoding of nonces, ciphertexts and salts in the vault. */
+fun ByteArray.toBase64(): String = Base64.getEncoder().encodeToString(this)
+
+/** Decodes standard Base64, see [toBase64]. Throws on anything that is not Base64. */
+fun String.fromBase64ToByteArray(): ByteArray = Base64.getDecoder().decode(this)
+
 /**
  * Returns [bytes] random bytes encoded as URL-safe Base64. Used for session tokens, OIDC `state` and `nonce`, PKCE
  * verifiers and object IDs.

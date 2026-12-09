@@ -1,5 +1,6 @@
 package bayern.kickner.dirl.web
 
+import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.audit.Actor
 import bayern.kickner.dirl.auth.RevokeError
 import bayern.kickner.dirl.config.AppConfig
@@ -21,7 +22,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
-import kotnexlib.ResultOf2
 import java.io.File
 import java.net.URI
 import java.net.http.HttpRequest

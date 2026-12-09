@@ -18,9 +18,8 @@ What you should do:
 
 ## Vault
 
-- `dataDir/vault.json` is one AES-256-GCM ciphertext with a new nonce on every write, which Dirl always creates
-  itself (KotNexLib's default nonce argument makes data undecryptable). GCM also stops anyone from changing a pinned
-  host key or adding a user in the file.
+- `dataDir/vault.json` is one AES-256-GCM ciphertext (JDK, `AES/GCM/NoPadding`) with a new random nonce on every
+  write. GCM also stops anyone from changing a pinned host key or adding a user in the file.
 - The random data key (DEK) is stored only wrapped: with a key derived from the passphrase by Argon2id (64 MiB,
   3 passes) and, in key file mode, with the key file.
 - Changing the passphrase creates a new DEK and deletes the local backups, the old passphrase opens nothing on the

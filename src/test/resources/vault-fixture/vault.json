@@ -1,0 +1,24 @@
+{
+    "format": 1,
+    "kdf": {
+        "alg": "argon2id",
+        "memKiB": 64,
+        "iterations": 1,
+        "parallelism": 1,
+        "salt": "l3eoOSHerIPAQsowbWvaAA=="
+    },
+    "wrappedDek": {
+        "passphrase": {
+            "nonce": "mXJ+izN0vPKxTRk+",
+            "ct": "OB1rZBKmf398hAuRkClOztv/2Tva0EP7T9IFeman5OxGpImz5EHhN2V0FnqXIR4L"
+        },
+        "keyfile": {
+            "nonce": "ATtXqFxDiYib0oFD",
+            "ct": "yv7w8eaNrA3jnGDGMV9fjNls5lcPr+GRYOXMr8XWTKbrnCkafay8Opp95FhwAIV5"
+        }
+    },
+    "data": {
+        "nonce": "kFTUva4iw8IfmQu1",
+        "ct": "bsjSC83gnNz3T7avobnbScnopQjzF4fMwKE/NPclp3QsITafpPvGWLdyiEnrCJdXXJLtzXnnokcC+fGKYil+7hK0qJ6OigPFI7PAnAfZRvGAcAME7+ecdrpontny+1YIHmfh+NUSGijuniy4zcdfzgfzG4H10OEFxiyOMo8JTHZ1+lETV/847WbxGC9T0OdMXvEaou0d247hIVca7ZxSnTM1Q4ulz29INOVabOGI9JMk2Uqu54HpmP7Ia1bzD4knt1BiDle0e+o8mwIhxihre2/JiF11kR2yFlBvSR8WJExNKusx0Wnja+2ys/4NDJm7TM+kEVwQbvFbAdfIjwTBWw7pbJAeVCN6vhYEHmGsR8uaRCPoYj4sleR6gwdPMN8rY7YoAN7YlJlAG4jTwSWlFKaWiqrx4+ZapqFH7O5AYz9bnL6fr3HoibROnuppuQS7h4ZKR/gN8IzUv7QwAaXGoAwuRa30ZOzqlAkrYBR4zuojYl9b/n/KVcT/KntBtPtT0lL11/MGLfcAMrTjZ9pExDPAARjSSD0Qtjq+wQpiOaVz60ZyDRPZ+NsvHIsLYhyUHyaAIsWJQ3ow9jNagm+cTUYHClvHIrkk9itH1KesDGwazQCJoBYPWKyhJ2TjfB21fyA+LTZWhVZTUsK99fLKh1ii6qLYlKJi2zKKwuDSXjaubp0="
+    }
+}

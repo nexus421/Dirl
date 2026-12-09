@@ -2,7 +2,6 @@ package bayern.kickner.dirl
 
 import bayern.kickner.dirl.ssh.parseMetrics
 import bayern.kickner.klogger.KLogger
-import kotnexlib.ResultOf2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
