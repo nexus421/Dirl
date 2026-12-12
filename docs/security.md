@@ -1,5 +1,7 @@
 # Security
 
+To report a security issue, see [SECURITY.md](../SECURITY.md).
+
 ## In short
 
 - Hosts, keys and snippets live in an encrypted vault. In passphrase mode a stolen disk or backup reveals nothing.

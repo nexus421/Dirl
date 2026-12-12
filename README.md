@@ -7,8 +7,8 @@
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 A lean, self-hosted web SSH client. Terminal, SFTP, jump hosts and server status in your browser, shipped as one
-Kotlin fat JAR with login through any OpenID Connect provider and an encrypted vault for hosts and keys. Small enough
-to review alone, managed entirely in the UI.
+Kotlin fat JAR with login through any OpenID Connect provider and an encrypted vault for hosts and keys. Simple to run,
+simple to use, managed entirely in the UI.
 
 ![Host overview](docs/images/overview.png)
 
@@ -35,10 +35,27 @@ to review alone, managed entirely in the UI.
 - Encrypted vault (AES-256-GCM, Argon2id), audit log, OIDC login with PKCE
 - Users, sessions, keys and settings managed in the browser
 
-## Status
+## Scope
 
-Dirl is feature complete for what it is meant to do. It is maintained: security fixes, bug fixes and dependency
-updates keep coming, new features only rarely. Issues and bug reports are welcome.
+Dirl is feature complete for what it is meant to do and follows KISS. It should stay simple, in the code and in
+daily use: as little configuration as possible, as much as needed. Every feature brings new settings, new pages and
+new things that can break. So new features are not ruled out, but most requests will be declined, good ideas
+included. Dirl is maintained: security fixes, bug fixes and dependency updates keep coming.
+
+Dirl will not get:
+
+- Roles, sharing or separate accounts per user
+- RDP, VNC, port tunnels or Docker management
+- Automations, alerts or metric history
+- Plugins or an extension API
+- AI features
+- Desktop or mobile apps (the web app can be installed)
+- A file editor in the browser, use `nano` or `vim` in the terminal
+- Logins other than OpenID Connect, passkeys and TOTP belong to your identity provider
+
+If you need these, a larger tool like Termix is a better fit. Bug reports are always welcome. Report
+security issues privately, see [SECURITY.md](SECURITY.md).
+Please open an issue before you send a pull request for a new feature.
 
 ## Quick start
 
@@ -72,8 +89,8 @@ As a service with systemd or Docker see [Deployment](docs/deployment.md). Withou
 ## Why Dirl
 
 Dirl does one thing: SSH access to your servers from the browser, for one person or a small team. It is reduced to
-what that needs and aims to be simple, stable, secure and reliable. A feature has to earn its place, and the code
-stays small enough to review alone.
+what that needs and aims to be simple, stable, secure and reliable. A feature has to earn its place, because every
+feature is one more thing to configure and maintain.
 
 It exists because tools like Termix grew too fast for my taste. Many features, many small bugs, a lot to trust.
 Dirl follows KISS instead.

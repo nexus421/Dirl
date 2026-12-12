@@ -58,6 +58,13 @@ The fat JAR is `build/libs/dirl.jar`. After changing dependencies or the Shadow 
 - xterm.js and addon-fit are vendored under `src/main/resources/static/vendor/xterm` with `SHA256SUMS`. Update them
   from the npm tarballs and verify the registry integrity value.
 
+## Scope
+
+Dirl follows KISS, see the README section "Scope" with its list of non-goals. Keep it simple in the code and in use:
+as little configuration as possible, as much as needed. Prefer a fixed, sensible default over a new setting, because
+every setting is one more thing users have to understand. Add features, options or settings only when the user asks
+for them explicitly, and check the non-goals first.
+
 ## Architecture
 
 `Main.kt` wires everything into one `web.Dirl` object that all routes receive (`createDirl` takes a `clock` for
