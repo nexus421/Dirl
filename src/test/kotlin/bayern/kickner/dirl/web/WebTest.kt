@@ -635,6 +635,74 @@ class WebTest {
     }
 
     @Test
+    fun `a passphrase change on the settings page needs the same new passphrase twice and the current one`(): Unit = testApplication {
+        val unlocked = dirlWithRelease(null)
+        application { dirlModule(unlocked) }
+        val client = noRedirects()
+        val cookie = "$SESSION_COOKIE=${unlocked.sessions.create(Actor("user-1", "Ada")).token}"
+        val current = "correct horse battery staple extra"
+        val next = "another very long passphrase 42"
+        suspend fun change(old: String, new: String, confirm: String) = client.submitForm(
+            "/settings/passphrase",
+            parameters { append("old", old); append("new", new); append("confirm", confirm) },
+        ) {
+            header(HttpHeaders.Cookie, cookie)
+            header(HttpHeaders.Origin, "https://ssh.example.com")
+        }
+        fun opens(passphrase: String) = unlocked.vault.verifyPassphrase(passphrase.toCharArray(), Actor("user-1", "Ada")) is ResultOf2.Success
+
+        val mismatch = change(current, next, "$next typo")
+        assertEquals(HttpStatusCode.BadRequest, mismatch.status)
+        assertTrue(mismatch.bodyAsText().contains("The new passphrases do not match."))
+        val wrongOld = change("not the current passphrase", next, next)
+        assertEquals(HttpStatusCode.BadRequest, wrongOld.status)
+        assertTrue(wrongOld.bodyAsText().contains("Wrong passphrase"))
+        assertTrue(opens(current), "nothing changed so far")
+
+        val changed = change(current, next, next)
+        assertEquals("/settings?done=passphrase-changed", changed.headers[HttpHeaders.Location])
+        assertTrue(opens(next))
+    }
+
+    @Test
+    fun `the backup download is the encrypted vault file and is audited`(): Unit = testApplication {
+        val unlocked = dirlWithRelease(null)
+        val key = bayern.kickner.dirl.ssh.generateEd25519Key("deploy")
+        unlocked.vault.update { it.copy(keys = listOf(key), hosts = listOf(bayern.kickner.dirl.vault.Host(id = "h", name = "secret-db", address = "10.0.0.5", username = "root", keyId = key.id))) }
+        application { dirlModule(unlocked) }
+        val response = noRedirects().get("/settings/backup") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${unlocked.sessions.create(Actor("user-1", "Ada")).token}") }
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertTrue(response.headers[HttpHeaders.ContentDisposition]!!.startsWith("attachment"), "a download")
+        val bytes = response.readRawBytes()
+        assertTrue(bytes.contentEquals(unlocked.vault.exportEncrypted()), "exactly the file on disk")
+        val text = bytes.decodeToString()
+        listOf("PRIVATE KEY", "secret-db", "10.0.0.5", key.publicKey).forEach { assertFalse(text.contains(it), "no plaintext: $it") }
+        assertEquals(1, unlocked.audit.tail().count { it.action == AuditAction.VAULT_EXPORTED })
+    }
+
+    @Test
+    fun `sealing on the settings page locks the vault and every page leads to the unlock page`(): Unit = testApplication {
+        val unlocked = dirlWithRelease(null)
+        application { dirlModule(unlocked) }
+        val client = noRedirects()
+        val cookie = "$SESSION_COOKIE=${unlocked.sessions.create(Actor("user-1", "Ada")).token}"
+
+        val sealed = client.post("/vault/seal") {
+            header(HttpHeaders.Cookie, cookie)
+            header(HttpHeaders.Origin, "https://ssh.example.com")
+        }
+        assertEquals("/unlock", sealed.headers[HttpHeaders.Location])
+        assertEquals(null, unlocked.vault.content, "the content is gone from memory")
+        assertEquals(1, unlocked.audit.tail().count { it.action == AuditAction.VAULT_LOCKED })
+        listOf("/", "/keys", "/settings", "/settings/backup", "/snippets/export").forEach { path ->
+            val response = client.get(path) { header(HttpHeaders.Cookie, cookie) }
+            assertEquals("/unlock", response.headers[HttpHeaders.Location], path)
+        }
+        assertEquals(HttpStatusCode.OK, client.get("/unlock") { header(HttpHeaders.Cookie, cookie) }.status, "the session itself stays")
+    }
+
+    @Test
     fun `the example config from the quick start is valid`() {
         val loaded = bayern.kickner.dirl.config.loadConfig(java.io.File("config.example.json"))
         assertIs<ResultOf2.Success<AppConfig>>(loaded, "config.example.json: $loaded")

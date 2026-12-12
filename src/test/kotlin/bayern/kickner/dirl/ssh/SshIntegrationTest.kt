@@ -187,6 +187,58 @@ class SshIntegrationTest {
     }
 
     @Test
+    fun `pinning on the host page needs the fingerprint the server still offers`(): Unit = testApplication {
+        val server = sshd()
+        val key = newKey()
+        server.authorize("restrict,pty ${key.publicKey} dirl")
+        val host = addHost("web", server.port, key.id)
+        assertIs<ConnectionState.HostKeyUnknown>((dirl.connections.connection(host.id) as ResultOf2.Failure).value)
+        application { dirlModule(dirl) }
+        val client = createClient { followRedirects = false }
+        val cookie = "$SESSION_COOKIE=${dirl.sessions.create(actor).token}"
+        suspend fun pin(fingerprint: String) = client.submitForm("/hosts/${host.id}/pin", parameters { append("fingerprint", fingerprint) }) {
+            header(HttpHeaders.Cookie, cookie)
+            header(HttpHeaders.Origin, "https://ssh.example.com")
+        }
+
+        // What the user confirmed on an older page, the server offers another key by now.
+        val stale = pin("SHA256:the-key-the-user-saw-earlier")
+        assertEquals(HttpStatusCode.Conflict, stale.status)
+        assertTrue(stale.bodyAsText().contains("Host key not pinned"))
+        assertNull(dirl.vault.content!!.host(host.id)!!.pinnedHostKey, "nothing is pinned")
+        assertTrue(dirl.audit.tail().none { it.action == AuditAction.HOST_KEY_PINNED })
+
+        val pinned = pin(server.hostKeyFingerprint)
+        assertEquals("/hosts/${host.id}?done=pinned", pinned.headers[HttpHeaders.Location])
+        assertEquals(server.hostKeyFingerprint, dirl.vault.content!!.host(host.id)!!.pinnedHostKey?.fingerprint)
+        assertEquals(server.hostKeyFingerprint, dirl.audit.tail().single { it.action == AuditAction.HOST_KEY_PINNED }.detail)
+        assertIs<ResultOf2.Success<SSHClient>>(dirl.connections.connection(host.id), "the pinned host connects")
+    }
+
+    @Test
+    fun `forgetting the host key removes the pin, closes the connection, is audited and the next connect asks again`(): Unit = testApplication {
+        val server = sshd()
+        val key = newKey()
+        server.authorize("restrict,pty ${key.publicKey} dirl")
+        val host = addHost("web", server.port, key.id, pin = PinnedHostKey("ssh-ed25519", server.hostKeyFingerprint, now))
+        val open = (dirl.connections.connection(host.id) as ResultOf2.Success).value
+        application { dirlModule(dirl) }
+        val client = createClient { followRedirects = false }
+
+        val forgotten = client.post("/hosts/${host.id}/forget-key") {
+            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${dirl.sessions.create(actor).token}")
+            header(HttpHeaders.Origin, "https://ssh.example.com")
+        }
+        assertEquals("/hosts/${host.id}?done=pin-removed", forgotten.headers[HttpHeaders.Location])
+        assertNull(dirl.vault.content!!.host(host.id)!!.pinnedHostKey)
+        assertEquals("host key pin removed", dirl.audit.tail().first { it.action == AuditAction.HOST_UPDATED }.detail)
+        assertFalse(open.isConnected, "the connection that trusted the old pin is closed")
+
+        val next = dirl.connections.connection(host.id)
+        assertEquals(server.hostKeyFingerprint, assertIs<ConnectionState.HostKeyUnknown>((next as ResultOf2.Failure).value).fingerprint)
+    }
+
+    @Test
     fun `three rejected logins stop the host until it is reset`(): Unit = runBlocking {
         val server = sshd()
         val key = newKey()
