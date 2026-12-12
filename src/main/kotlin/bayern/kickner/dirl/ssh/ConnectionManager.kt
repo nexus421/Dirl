@@ -90,7 +90,7 @@ sealed interface ConnectionState {
 /** True for key exchange methods with a post-quantum part, ML-KEM or sntrup761. */
 fun isPostQuantum(keyExchange: String): Boolean = keyExchange.startsWith("mlkem") || keyExchange.startsWith("sntrup")
 
-/** A key exchange method for the host page and the audit log, e.g. `mlkem768x25519-sha256, post-quantum`. */
+/** A key exchange method for the host page and the opened terminal in the audit log, e.g. `mlkem768x25519-sha256, post-quantum`. */
 fun describeKeyExchange(keyExchange: String): String =
     if (isPostQuantum(keyExchange)) "$keyExchange, post-quantum" else "$keyExchange, not post-quantum"
 
@@ -120,9 +120,8 @@ fun backoffDelayMillis(failures: Int): Long {
  * Connections only exist while somebody uses Dirl: [closeAll] closes them once nobody does (see [Presence]), the
  * next access connects again. Sealing the vault closes every connection and forgets every state.
  *
- * The negotiated key exchange method is kept per host ([keyExchange]) and audited on the first connection after an
- * unlock or a reset and whenever it changes. Auditing every connection would flood the log, Dirl reconnects every
- * host whenever somebody comes back.
+ * The negotiated key exchange method is kept per host ([keyExchange]). The host page shows it and every audited
+ * terminal names it, there is no audit entry per connection, Dirl reconnects every host whenever somebody comes back.
  *
  * @property vault Source of hosts and keys, also notifies about sealing.
  * @property audit Receives host key events and stopped connections.
@@ -300,7 +299,6 @@ class ConnectionManager(
             entry.authFailures = 0
             entry.state = ConnectionState.Connected
             val kex = negotiated.get()
-            if (kex != null && kex != entry.keyExchange) audit.record(Actor.SYSTEM, AuditAction.KEY_EXCHANGE, host.name, describeKeyExchange(kex))
             entry.keyExchange = kex
             infoLog { "Connected to ${host.name}${kex?.let { " ($it)" }.orEmpty()}" }
             return ResultOf2.Success(client)

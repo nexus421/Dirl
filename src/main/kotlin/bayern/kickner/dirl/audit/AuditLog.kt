@@ -25,7 +25,8 @@ data class Actor(val sub: String, val name: String) {
 
 /**
  * Everything that ends up in the audit log. Terminal contents are never logged, only that a terminal was opened.
- * [SFTP_EDIT] is no longer written since the file editor was removed, it stays so older entries still show.
+ * [SFTP_EDIT] is no longer written since the file editor was removed, [KEY_EXCHANGE] no longer since [TERMINAL_OPENED]
+ * names the key exchange. Both stay so older entries still show.
  */
 enum class AuditAction {
     LOGIN, LOGIN_REJECTED, LOGOUT, SESSION_REVOKED, USER_ALLOWED, USER_REVOKED,

@@ -31,6 +31,7 @@ class AuditPageTest {
 
     init {
         dirl.vault.setup("correct horse battery staple extra".toCharArray(), actor)
+        // No longer written, older entries must still show and be found.
         dirl.audit.record(Actor.SYSTEM, AuditAction.KEY_EXCHANGE, "web-01", "mlkem768x25519-sha256, post-quantum")
         dirl.audit.record(actor, AuditAction.TERMINAL_OPENED, "db-02")
     }

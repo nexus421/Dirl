@@ -6,6 +6,7 @@ import bayern.kickner.dirl.quietly
 import bayern.kickner.dirl.ssh.ConnectionState
 import bayern.kickner.dirl.ssh.describe
 import bayern.kickner.dirl.ssh.describeChannelError
+import bayern.kickner.dirl.ssh.describeKeyExchange
 import bayern.kickner.dirl.vault.Host
 import bayern.kickner.dirl.vault.Snippet
 import bayern.kickner.klogger.KLogger
@@ -168,7 +169,7 @@ fun Route.terminalRoutes(dirl: Dirl) {
             return@webSocket close(CloseReason(CloseReason.Codes.INTERNAL_ERROR, "No shell"))
         }
 
-        dirl.audit.record(actor, AuditAction.TERMINAL_OPENED, host.name)
+        dirl.audit.record(actor, AuditAction.TERMINAL_OPENED, host.name, dirl.connections.keyExchange(host.id)?.let(::describeKeyExchange))
         val sessionValid = { dirl.sessions.peek(token) != null && dirl.access.isAllowed(actor.sub) }
         val remoteIn = shell.outputStream
         val reader = launch(Dispatchers.IO) {

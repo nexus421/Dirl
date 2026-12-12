@@ -74,8 +74,8 @@ What you should do:
 - Key exchange: sshj offers the post-quantum hybrid `mlkem768x25519-sha256` (ML-KEM-768 with X25519) first, OpenSSH
   9.9 and newer pick it. Older servers fall back to curve25519. ML-KEM comes from BouncyCastle, also on Java 21. sshj
   offers no SHA-1, CBC, DSA or other legacy algorithms, a server that only knows those cannot be reached. The host page
-  shows the method of the last connection and warns when it is not post-quantum. The audit log records it per host
-  after every unlock and whenever it changes, not on every reconnect.
+  shows the method of the last connection and warns when it is not post-quantum. The audit log names it with every
+  opened terminal.
 
 ## Limiting a stolen Dirl key
 
@@ -149,8 +149,9 @@ server's address and the JDK's user agent, nothing from the vault. At most 1 MiB
 ## Audit log
 
 `dataDir/audit.jsonl` (`0600`), one JSON line per event, synced per entry: logins, access changes, vault events,
-changes to hosts, keys, snippets and settings, key exports, host key pins and mismatches, terminals opened and closed,
-every SFTP change and download. Never terminal contents, passphrases or keys. The Audit page reads only the last MiB.
+changes to hosts, keys, snippets and settings, key exports, host key pins and mismatches, terminals opened (with the
+key exchange) and closed, every SFTP change and download. Never terminal contents, passphrases or keys. The Audit page
+reads only the last MiB.
 
 ## Logs
 

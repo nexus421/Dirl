@@ -332,7 +332,7 @@ class SshIntegrationTest {
     }
 
     @Test
-    fun `every hop negotiates the post-quantum key exchange, audited once per host and again after a reset`(): Unit = runBlocking {
+    fun `every hop negotiates the post-quantum key exchange, kept while closed and forgotten on a reset`(): Unit = runBlocking {
         val jumpServer = sshd()
         val targetServer = sshd()
         val key = newKey()
@@ -342,30 +342,24 @@ class SshIntegrationTest {
         jumpServer.authorize(authorizedKeysLine(jump, key, content.hosts, "127.0.0.1"))
         targetServer.authorize(authorizedKeysLine(target, key, content.hosts, "127.0.0.1"))
 
-        // OpenSSH learned ML-KEM in 9.9. Older servers in CI still check the fallback and the audit.
+        // OpenSSH learned ML-KEM in 9.9. Older servers in CI still check the fallback.
         val expected = if (jumpServer.version >= 909) PQ_KEX else "curve25519-sha256"
 
         assertNull(dirl.connections.keyExchange(target.id))
         assertIs<ResultOf2.Success<*>>(dirl.connections.connection(target.id))
         assertEquals(expected, dirl.connections.keyExchange(jump.id), "direct connection to the jump host")
         assertEquals(expected, dirl.connections.keyExchange(target.id), "connection through the jump host")
+        assertTrue(dirl.audit.tail(100).none { it.action == AuditAction.KEY_EXCHANGE }, "connections are not audited")
 
-        fun audited() = dirl.audit.tail(100).filter { it.action == AuditAction.KEY_EXCHANGE }.map { it.host to it.detail }
-        val detail = describeKeyExchange(expected)
-        assertEquals(setOf("jump" to detail, "target" to detail), audited().toSet())
-        assertEquals(2, audited().size)
-
-        // Nobody uses Dirl, then somebody comes back: same method, no new entries, the host page still shows it.
+        // Nobody uses Dirl: the connection closes, the host page still shows the method.
         dirl.connections.closeAll()
         assertEquals(expected, dirl.connections.keyExchange(target.id))
-        assertIs<ResultOf2.Success<*>>(dirl.connections.connection(target.id))
-        assertEquals(2, audited().size)
 
-        // A reset forgets the method, the next connection is audited again.
+        // A reset forgets the method, the next connection learns it again.
         dirl.connections.reset(jump.id)
         assertNull(dirl.connections.keyExchange(jump.id))
         assertIs<ResultOf2.Success<*>>(dirl.connections.connection(jump.id))
-        assertEquals(3, audited().size)
+        assertEquals(expected, dirl.connections.keyExchange(jump.id))
     }
 
     /** Live sshj threads (reader and keepalive per connection), to find connections that were not cleaned up. */
@@ -954,7 +948,8 @@ class SshIntegrationTest {
         }
         assertTrue(output.contains("DIRL-ws-MARK"), "shell output missing: $output")
         assertTrue(output.contains("40 120"), "resize did not reach the PTY: $output")
-        assertTrue(dirl.audit.tail().any { it.action == AuditAction.TERMINAL_OPENED && it.host == host.name })
+        val opened = dirl.audit.tail().single { it.action == AuditAction.TERMINAL_OPENED && it.host == host.name }
+        assertEquals(describeKeyExchange(dirl.connections.keyExchange(host.id)!!), opened.detail, "the terminal names the key exchange")
     }
 
     /** Whether [key] logs in on [server] with [line] as its only `authorized_keys` line, straight through sshj. */
