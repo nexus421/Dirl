@@ -4,26 +4,42 @@ Dirl runs as a service with systemd or as a Docker container, in both cases behi
 
 ## Install with systemd
 
-Take `dirl.jar` from a [GitHub release](https://github.com/nexus421/Dirl/releases) (check it with
-`sha256sum -c dirl.jar.sha256`) or build it with `./gradlew build` (`build/libs/dirl.jar`). Take
-[deploy/dirl.service](../deploy/dirl.service) and write `config.json` from [config.example.json](../config.example.json),
-then as root:
+A server needs no clone. `master` is always the latest release, so this gets `dirl.jar` with its SHA-256 sum, the
+unit and the example config of the same version:
 
 ```bash
-install -Dm 0644 dirl.jar /opt/dirl/dirl.jar
-install -Dm 0600 config.json /etc/dirl/config.json
-install -Dm 0644 dirl.service /etc/systemd/system/dirl.service
-systemctl enable --now dirl
+cd "$(mktemp -d)"
+curl -fL --remote-name-all https://github.com/nexus421/Dirl/releases/latest/download/dirl.jar{,.sha256} \
+  https://raw.githubusercontent.com/nexus421/Dirl/master/{deploy/dirl.service,config.example.json}
+sha256sum -c dirl.jar.sha256
 ```
 
-Open `publicUrl` right away and create the vault, see [Quick start](../README.md#quick-start).
+For a fixed version replace `latest/download` with `download/v1.3.0` and `master` with `v1.3.0`. Or build the JAR
+with `./gradlew build` (`build/libs/dirl.jar`). Then install, set `publicUrl` and `oidc` in the config and start:
+
+```bash
+sudo install -Dm 0644 dirl.jar /opt/dirl/dirl.jar
+sudo install -Dm 0600 config.example.json /etc/dirl/config.json
+sudoedit /etc/dirl/config.json
+sudo install -Dm 0644 dirl.service /etc/systemd/system/dirl.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now dirl
+```
+
+Open `publicUrl` right away and create the vault, see [Quick start](../README.md#quick-start). To update, replace
+`/opt/dirl/dirl.jar` and run `sudo systemctl restart dirl`.
 
 ## Docker
 
-Put [deploy/docker-compose.yml](../deploy/docker-compose.yml) and a `config.json` from
-[config.example.json](../config.example.json) into one directory. In `config.json` set `publicUrl`, `oidc` and
-`"host": "0.0.0.0"` and leave `dataDir` at its default. The compose file publishes the port only on `127.0.0.1` of
-the host. Then:
+In an empty directory get the compose file and the example config:
+
+```bash
+curl -fL --remote-name-all https://raw.githubusercontent.com/nexus421/Dirl/master/{deploy/docker-compose.yml,config.example.json}
+mv config.example.json config.json
+```
+
+In `config.json` set `publicUrl`, `oidc` and `"host": "0.0.0.0"` and leave `dataDir` at its default. The compose file
+publishes the port only on `127.0.0.1` of the host. Then:
 
 ```bash
 sudo install -d -o 10001 -g 10001 -m 0700 data
