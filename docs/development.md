@@ -85,15 +85,44 @@ the [Gradle Terms of Use](https://gradle.com/legal/terms-of-use/), `cache-provid
 
 ## Updating dependencies
 
-Every version, transitive ones included, is locked in [gradle.lockfile](../gradle.lockfile). After changing a version
-in `build.gradle.kts`:
+- Every version, transitive ones included, is locked in [gradle.lockfile](../gradle.lockfile).
+- The SHA-256 sum of every file Gradle downloads is in
+  [gradle/verification-metadata.xml](../gradle/verification-metadata.xml). A missing or different sum stops the build
+  with "Dependency verification failed". This also covers Klogger from the own repository, where a version could be
+  replaced, unlike on Maven Central.
+
+After changing a version in `build.gradle.kts` (dependency, plugin or the BouncyCastle BOM), one command writes both
+files:
 
 ```bash
-./gradlew dependencies --write-locks
+./gradlew --refresh-dependencies --write-verification-metadata sha256 --write-locks dependencies
 ```
 
-Review the lockfile diff. Worth watching: sshj, Ktor, BouncyCastle, xterm.js. There is no `verification-metadata.xml`,
-it broke the IntelliJ sync. Pushes to `master` submit the dependency graph to GitHub for Dependabot alerts.
+- `--refresh-dependencies` is needed. With a warm cache Gradle leaves out BOM and parent POM files, the build passes
+  locally and fails in CI.
+- Review the lockfile diff. Worth watching: sshj, Ktor, BouncyCastle, xterm.js. Then run the build and commit both
+  files.
+- Sums of old versions stay and do no harm. To clear them, delete the `<components>` entries and run the command
+  again.
+
+"Dependency verification failed" without a version change:
+
+- A **different** sum: do not regenerate. Compare with the checksum file next to it in the repository (`.sha256`, at
+  least `.sha1`) and find out why it changed.
+- **No** sum yet (usually a BOM or parent POM a warm cache skipped): run the command above, then compare each new sum
+  with the file downloaded directly from Maven Central before committing.
+- **Only in the IntelliJ sync:** IntelliJ also loads the sources of the Kotlin that Gradle itself embeds (see
+  `./gradlew --version`), and with them POM files the command above never resolves, such as `kotlin-reflect`. Add
+  their sums by hand after comparing with Maven Central. Expect this after every Gradle update.
+
+Trusted without a sum (`<trusted-artifacts>`):
+
+- `-sources.jar` and `-javadoc.jar`, only the IDE downloads them. Without this exception the IntelliJ sync fails.
+- `gradle-<version>-src.zip`, the sources of Gradle itself, which the IntelliJ sync downloads for the build script.
+- `org.gradle:github-dependency-graph-gradle-plugin`, loaded by `setup-gradle` for the dependency graph. A sum would
+  break that job on every update of the action.
+
+Pushes to `master` submit the dependency graph to GitHub for Dependabot alerts.
 
 The wrapper checks the downloaded Gradle against `distributionSha256Sum`. A Gradle update needs the checksum from
 `https://services.gradle.org/distributions/gradle-<version>-bin.zip.sha256`, run this twice:

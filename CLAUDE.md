@@ -37,8 +37,11 @@ The SSH integration tests need an `sshd` binary (system `/usr/sbin/sshd` or `DIR
 one, see docs/development.md. JUnit silently skips test methods that do not return `Unit`, so write
 `fun x(): Unit = runBlocking { ... }` and `fun x(): Unit = testApplication { ... }`.
 
-Dependencies are locked (`gradle.lockfile`). After a version change run `./gradlew dependencies --write-locks`, see
-docs/development.md "Updating dependencies". There is deliberately no `verification-metadata.xml`, it broke the IntelliJ sync.
+Dependencies are locked (`gradle.lockfile`) and verified by SHA-256 (`gradle/verification-metadata.xml`). After a
+version change run `./gradlew --refresh-dependencies --write-verification-metadata sha256 --write-locks dependencies`
+(without the refresh a warm cache leaves out BOM files and CI fails). A verification failure without a version
+change: a different sum is never regenerated, a missing one is checked against Maven Central first, see
+docs/development.md "Updating dependencies".
 
 `./gradlew dockerImageTest` with `DIRL_DOCKER_IMAGE` tests the Docker image (`Dockerfile`, `deploy/docker-compose.yml`),
 it needs docker and runs in CI, see docs/development.md.
