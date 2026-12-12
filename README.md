@@ -59,7 +59,7 @@ Please open an issue before you send a pull request for a new feature.
 
 ## Quick start
 
-Needs Java 21. Take `dirl.jar` from the [latest release](https://github.com/nexus421/Dirl/releases) or build it with
+Needs Java 21. Take `dirl.jar` from the [latest release](https://github.com/nexus421/Dirl/releases/latest) or build it with
 `./gradlew build` (JDK 25). Register Dirl as a client at your OIDC provider with the callback URL
 `<publicUrl>/auth/callback`, write a [minimal config](docs/configuration.md#minimal-config), then:
 
