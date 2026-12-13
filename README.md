@@ -1,22 +1,28 @@
-# Dirl
+<p align="center">
+  <img src="src/main/resources/static/favicon.svg" width="96" alt="Dirl logo">
+</p>
 
-[![Build](https://github.com/nexus421/Dirl/actions/workflows/build.yml/badge.svg)](https://github.com/nexus421/Dirl/actions/workflows/build.yml)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
-![JDK](https://img.shields.io/badge/JDK-21%2B-ED8B00?logo=openjdk&logoColor=white)
-![Ktor](https://img.shields.io/badge/Ktor-3.6-087CFA?logo=ktor&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue)
+<h1 align="center">Dirl</h1>
 
-A lean, self-hosted web SSH client. Terminal, SFTP, jump hosts and server status in your browser, shipped as one
-Kotlin fat JAR with login through any OpenID Connect provider and an encrypted vault for hosts and keys. Simple to run,
-simple to use, managed entirely in the UI.
+<p align="center">
+  <b>A lean, self-hosted web SSH client.</b><br>
+  Terminal, SFTP, jump hosts and server status in your browser. One JAR, login through OpenID Connect, an encrypted
+  vault for hosts and keys, managed entirely in the UI.
+</p>
 
-![Host overview](docs/images/overview.png)
+<p align="center">
+  <a href="https://github.com/nexus421/Dirl/actions/workflows/build.yml"><img src="https://github.com/nexus421/Dirl/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/nexus421/Dirl/releases/latest"><img src="https://img.shields.io/github/v/release/nexus421/Dirl?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.5">
+  <img src="https://img.shields.io/badge/Java-21%2B-ED8B00?logo=openjdk&logoColor=white" alt="Java 21 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
+</p>
 
-| Terminal | Host details |
-|---|---|
-| ![Terminal](docs/images/terminal.png) | ![Host details](docs/images/host.png) |
-| **Snippet with variables** | **Actions mode** |
-| ![Snippet with variables](docs/images/variables.png) | ![Actions mode](docs/images/actions.png) |
+<p align="center">
+  <img src="docs/images/overview.png" width="900" alt="Host overview: hosts with status, CPU, RAM and disk bars, tags and Terminal and Files buttons">
+  <br>
+  <a href="docs/screenshots.md">More screenshots</a>
+</p>
 
 ## Features
 
@@ -79,6 +85,7 @@ As a service with systemd or Docker see [Deployment](docs/deployment.md). Withou
 
 ## Documentation
 
+- [Screenshots](docs/screenshots.md): terminal, actions mode, snippet variables, host details
 - [Usage](docs/usage.md): the pages, snippets, tmux
 - [Configuration](docs/configuration.md): config file, OIDC provider, unlock modes
 - [Deployment](docs/deployment.md): systemd, Docker, reverse proxy, backups
