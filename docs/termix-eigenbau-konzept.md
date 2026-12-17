@@ -282,6 +282,8 @@ WantedBy=multi-user.target
 ```
 [Spike]: Sandboxing-Optionen können im unprivilegierten LXC mit `status=226/NAMESPACE` scheitern. Dann `incus config set <ct> security.nesting true` oder die betroffenen Optionen streichen.
 
+Update (17.12.2026, entschieden): Die Unit braucht kein Nesting. `LoadCredential` scheitert im unprivilegierten Container ohne Nesting, weil systemd für das Credentials-Verzeichnis einen Mount braucht, den der Container nicht erlaubt. Stattdessen kopiert `ExecStartPre=+` als root vor jedem Start Config und Schlüsseldatei nach `/run/dirl` (`RuntimeDirectory`, tmpfs), `0400` und im Besitz des dynamischen Users. systemd löscht das Verzeichnis beim Stopp. Gegen `config=-` über die Standardeingabe entschieden: Dirl liest die Schlüsseldatei auch nach dem Start (Unlock-Seite, Passphrase ändern), die Standardeingabe trägt aber nur eine Datei. So laufen beide Dateien gleich und der Code bleibt unverändert. In einem frischen Incus-Container ohne Nesting geprüft: `ProtectSystem`, `ProtectHome`, `PrivateTmp` und `MemorySwapMax=0` laufen, Entsperren mit Schlüsseldatei beim Start und nach `kill -9`. [geprüft]
+
 ### Incus
 ```bash
 incus config set <ct> limits.memory 512MiB

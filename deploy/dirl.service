@@ -10,11 +10,15 @@ DynamicUser=yes
 StateDirectory=dirl
 StateDirectoryMode=0700
 WorkingDirectory=/var/lib/dirl
-# The config stays root's own file. systemd hands Dirl a read-only copy in unswappable memory that only Dirl can read.
-LoadCredential=config.json:/etc/dirl/config.json
-# Key file mode: enable this line and set "keyFile": "/run/credentials/dirl.service/kek" in the config.
-#LoadCredential=kek:/etc/dirl/kek
-ExecStart=/usr/bin/java -Xmx256m -XX:+ExitOnOutOfMemoryError -jar /opt/dirl/dirl.jar config=${CREDENTIALS_DIRECTORY}/config.json
+# The config stays root's own file. Before every start root copies it into /run/dirl (tmpfs, 0700), readable only by
+# Dirl's user, whose UID the stat reads. systemd deletes the directory when Dirl stops. Unlike LoadCredential this
+# also works in an unprivileged container without nesting. $$ and %% are systemd's escapes for $ and %.
+RuntimeDirectory=dirl
+RuntimeDirectoryMode=0700
+ExecStartPre=+/bin/sh -c 'install -m 0400 -o "$$(stat -c %%u /run/dirl)" /etc/dirl/config.json /run/dirl/config.json'
+# Key file mode: enable this line and set "keyFile": "/run/dirl/kek" in the config.
+#ExecStartPre=+/bin/sh -c 'install -m 0400 -o "$$(stat -c %%u /run/dirl)" /etc/dirl/kek /run/dirl/kek'
+ExecStart=/usr/bin/java -Xmx256m -XX:+ExitOnOutOfMemoryError -jar /opt/dirl/dirl.jar config=/run/dirl/config.json
 Restart=on-failure
 # 78 is a rejected config or a port that cannot be bound, a restart does not fix either.
 RestartPreventExitStatus=78

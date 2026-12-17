@@ -82,7 +82,7 @@ In passphrase mode Dirl starts sealed: no SSH connections and no metrics until s
 passphrases lock unlocking for 15 minutes.
 
 Key file mode: `head -c 32 /dev/urandom > /etc/dirl/kek` and `chmod 0400` before the vault is set up. With systemd
-enable the unit's `LoadCredential=kek` line and set `"keyFile": "/run/credentials/dirl.service/kek"`, with Docker see
+enable the unit's second `ExecStartPre` line and set `"keyFile": "/run/dirl/kek"`, with Docker see
 [Deployment](deployment.md#optional-hardening). The passphrase keeps working. Never back up `/etc/dirl/kek` together
 with `/var/lib/dirl`.
 

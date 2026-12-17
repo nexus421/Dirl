@@ -64,7 +64,7 @@ one machine, see [Network between the proxy and Dirl](#network-between-the-proxy
 - Let only the proxy reach Dirl: listen on the address the proxy uses, allow the port only from it, see
   [Network between the proxy and Dirl](#network-between-the-proxy-and-dirl).
 - Key file mode for unattended restarts: [Unlocking](configuration.md#unlocking). With systemd enable the
-  `LoadCredential=kek` line of the unit, with Docker give the key to UID 10001 with `0400` and enable the `kek` line of
+  second `ExecStartPre` line of the unit, with Docker give the key to UID 10001 with `0400` and enable the `kek` line of
   the compose file.
 - Without the unit, for example a plain `java -jar`: start Dirl with `umask 077`. Otherwise data directory and log
   follow the shell's umask and other users on the machine can read the log (host and user names, no secrets).
@@ -87,13 +87,17 @@ one machine, see [Network between the proxy and Dirl](#network-between-the-proxy
 
 - `DynamicUser=yes`: a user that only exists while Dirl runs. Its data directory `/var/lib/dirl` (`0700`) is created
   by systemd and lives in `/var/lib/private/dirl`, which no other user can enter.
-- `LoadCredential`: the config stays root's file, Dirl gets a read-only copy in unswappable memory under
-  `/run/credentials/dirl.service/`. The key file can go the same way.
+- `RuntimeDirectory` and `ExecStartPre`: the config stays root's file. Before every start root copies it to
+  `/run/dirl/config.json` (tmpfs, `0400`, owned by Dirl's user), systemd deletes `/run/dirl` when Dirl stops. The key
+  file can go the same way. `LoadCredential` would do the same, but fails in an unprivileged container without
+  nesting.
 - `MemorySwapMax=0`: the decrypted keys never reach the disk. Out of memory the kernel ends Dirl instead, it restarts
   sealed in passphrase mode.
-- An install with the earlier unit (a `dirl` user created by hand) keeps working.
-- In an unprivileged container the sandboxing can fail with `status=226/NAMESPACE`: enable `security.nesting` or drop
-  the failing options.
+- An install with an earlier unit (`LoadCredential`, or a `dirl` user created by hand) keeps working. To switch,
+  install the new unit, in key file mode set `"keyFile": "/run/dirl/kek"`, and run `systemctl daemon-reload` and
+  `systemctl restart dirl`.
+- The unit runs in an unprivileged Incus container without nesting. If a sandboxing option fails there with
+  `status=226/NAMESPACE`, drop the option the journal names.
 - About 0.3 MiB heap per connected host, so 256 MiB are enough for a few hundred hosts.
 
 ### The Docker image

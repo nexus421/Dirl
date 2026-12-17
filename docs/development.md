@@ -217,8 +217,11 @@ Verified:
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.
 - The fat JAR with `-Xmx256m` through a whole session against the mock provider and two OpenSSH servers.
-- The systemd unit with `DynamicUser`, `LoadCredential` and `MemorySwapMax=0` on a test system, and the round trip
-  right after connecting against real servers.
+- The systemd unit in a fresh unprivileged Incus container without nesting, in key file mode: config and key file
+  copied to `/run/dirl` and readable only by Dirl's dynamic user, unlock with the key file at start and after
+  `kill -9`, `/run/dirl` gone after stop, `memory.swap.max` is `0` with swap on the host. `LoadCredential` fails in
+  the same container.
+- The round trip right after connecting against real servers.
 - Argon2id with 64 MiB and 3 passes takes 100 to 200 ms on a fast desktop. The concept aims for 0.5 to 1 s, raise
   `iterations` in [crypto/Argon2Kdf.kt](../src/main/kotlin/bayern/kickner/dirl/crypto/Argon2Kdf.kt) on fast targets.
 
