@@ -52,7 +52,7 @@ The fat JAR is `build/libs/dirl.jar`. After changing dependencies or the Shadow 
 
 ## Toolchain
 
-- Kotlin 2.5.0, Gradle 9.9.3, Shadow 9.6.1. Toolchain Amazon Corretto 25, bytecode and API level 21
+- Kotlin 2.5.0, Gradle 9.9.4, Shadow 9.6.1. Toolchain Amazon Corretto 25, bytecode and API level 21
   (`-Xjdk-release=21`) because the target runs Debian 13's OpenJDK 21.
 - Klogger 0.5.0 (with SLF4J provider) from `https://maven.kickner.bayern/releases`.
 - BouncyCastle is pinned to 1.87 through its BOM. Dirl uses it directly (Argon2, Ed25519), sshj only as optional
