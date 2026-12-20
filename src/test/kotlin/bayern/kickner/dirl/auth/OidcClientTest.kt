@@ -342,6 +342,7 @@ class OidcClientTest {
     fun `with forceReauth an older provider session is refused`() {
         listOf(-61L, -3600, -43_200).forEach { assertIs<ResultOf2.Failure<LoginError>>(login(signIn = it), "signed in at $it s") }
         assertIs<ResultOf2.Failure<LoginError>>(login(signIn = -3600, withIat = false), "without iat")
+        assertAccepted(login(signIn = -60), "exactly at the leeway")
         assertAccepted(login(signIn = -3600, forceReauth = false), "forceReauth off")
     }
 
