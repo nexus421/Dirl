@@ -197,6 +197,7 @@ private fun loginErrorText(error: LoginError): String = when (error) {
     is LoginError.ProviderUnavailable -> "The identity provider is not reachable. Try again in a moment."
     is LoginError.ProviderMisconfigured -> "Dirl's login settings do not match the identity provider. The server log names the reason."
     is LoginError.InvalidToken -> "The identity provider's answer could not be verified."
+    is LoginError.NotReauthenticated -> "Your identity provider did not ask for a new sign-in. Please sign in again."
 }
 
 /**
@@ -208,5 +209,6 @@ private fun loginErrorText(error: LoginError): String = when (error) {
 private fun loginErrorStatus(error: LoginError): HttpStatusCode = when (error) {
     is LoginError.ProviderUnavailable -> HttpStatusCode.ServiceUnavailable
     is LoginError.ProviderMisconfigured -> HttpStatusCode.InternalServerError
-    is LoginError.Denied, LoginError.UnknownAttempt, LoginError.StateMismatch, is LoginError.InvalidToken -> HttpStatusCode.Forbidden
+    is LoginError.Denied, LoginError.UnknownAttempt, LoginError.StateMismatch, is LoginError.InvalidToken, is LoginError.NotReauthenticated ->
+        HttpStatusCode.Forbidden
 }

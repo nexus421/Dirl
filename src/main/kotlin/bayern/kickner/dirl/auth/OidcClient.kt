@@ -92,6 +92,12 @@ sealed interface LoginError {
      * @property reason For the log.
      */
     data class InvalidToken(val reason: String) : LoginError
+
+    /**
+     * `oidc.forceReauth` is on, but the user's sign-in at the provider is older than this login: `prompt=login` was
+     * removed from the URL or the provider ignored it. Signing in again helps. @property reason For the log.
+     */
+    data class NotReauthenticated(val reason: String) : LoginError
 }
 
 /**
@@ -166,6 +172,9 @@ class OidcClient(
      * Completes the login from the callback parameters. The route deletes the login cookie in any case, and the
      * provider accepts each code only once, so a callback URL cannot be used twice.
      *
+     * `prompt=login` is only a parameter in the browser's URL, whoever sits there can remove it. With `forceReauth`
+     * the sign-in must therefore not be older than this login. A provider that sends no `auth_time` is accepted.
+     *
      * @param cookie Value of the login cookie, `null` if the browser did not send it.
      * @param state, code, error, errorDescription Query parameters of the callback.
      */
@@ -192,10 +201,18 @@ class OidcClient(
             is ResultOf2.Success -> exchanged.value
             is ResultOf2.Failure -> return exchanged
         }
-        return when (val result = validateIdToken(idToken, config.issuer, config.clientId, attempt.nonce, clock() / 1000)) {
-            is ResultOf2.Success -> result
-            is ResultOf2.Failure -> ResultOf2.Failure(LoginError.InvalidToken(result.value))
+        val now = clock()
+        val claims = when (val result = validateIdToken(idToken, config.issuer, config.clientId, attempt.nonce, now / 1000)) {
+            is ResultOf2.Success -> result.value
+            is ResultOf2.Failure -> return ResultOf2.Failure(LoginError.InvalidToken(result.value))
         }
+        val loginAge = (now - attempt.createdAt) / 1000
+        val signedInBefore = claims.signInAge != null && claims.signInAge > loginAge + SIGN_IN_LEEWAY.inWholeSeconds
+        if (config.forceReauth && signedInBefore) {
+            val reason = "Signed in at the provider ${claims.signInAge} s ago, but this login started $loginAge s ago"
+            return ResultOf2.Failure(LoginError.NotReauthenticated(reason))
+        }
+        return ResultOf2.Success(claims)
     }
 
     /**
@@ -351,6 +368,9 @@ class OidcClient(
     companion object {
         /** How long a login may take between redirect and callback. */
         val ATTEMPT_TTL = 10.minutes
+
+        /** How much older than the login a sign-in at the provider may be and still count as new, see [finishLogin]. */
+        val SIGN_IN_LEEWAY = 60.seconds
 
         /** Pause after a failed discovery fetch before the next one. */
         val DISCOVERY_RETRY_AFTER = 15.seconds

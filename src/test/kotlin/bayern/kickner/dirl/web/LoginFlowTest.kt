@@ -156,6 +156,24 @@ class LoginFlowTest {
     }
 
     @Test
+    fun `without a new sign-in at the provider there is no session, signing in again helps`(): Unit = testApplication {
+        application { dirlModule(dirl) }
+        val client = createClient { followRedirects = false }
+
+        // Somebody took prompt=login out of the URL, the provider used its session from an hour ago.
+        mock.signedInSecondsAgo = 3600
+        val (status, cookie) = login(client, ada)
+        assertEquals(HttpStatusCode.Forbidden, status)
+        assertEquals(null, cookie)
+        val page = callbackPage(client)
+        assertTrue(page.contains("<div class=\"notice error\">Your identity provider did not ask for a new sign-in. Please sign in again.</div>"), page)
+        assertTrue(page.contains("href=\"/auth/start\""), page)
+
+        mock.signedInSecondsAgo = 0
+        assertNotNull(login(client, ada).second)
+    }
+
+    @Test
     fun `a provider that goes down during the login is reported as unreachable`(): Unit = testApplication {
         application { dirlModule(dirl) }
         val client = createClient { followRedirects = false }

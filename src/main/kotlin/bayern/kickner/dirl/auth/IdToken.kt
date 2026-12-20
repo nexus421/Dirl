@@ -12,8 +12,11 @@ import java.util.*
  * @property sub Stable user ID at the provider, checked against `oidc.allowedSubjects`.
  * @property name Display name: `name`, falling back to `preferred_username`, both cleaned with [cleanText]. If neither
  *   is left after cleaning, the raw `sub`, uncleaned.
+ * @property signInAge Seconds between the user's last real sign-in at the provider (`auth_time`) and the issue of the
+ *   token (`iat`). Both come from the provider's clock, so a wrong clock there does not change it. `null` if the
+ *   provider sends no usable `auth_time`, which OpenID Connect leaves open.
  */
-data class IdTokenClaims(val sub: String, val name: String)
+data class IdTokenClaims(val sub: String, val name: String, val signInAge: Long? = null)
 
 /**
  * Longest display name Dirl keeps. Users choose their name at the provider, so it is cut and stripped of control and
@@ -77,7 +80,8 @@ fun validateIdToken(
     if (sub.isNullOrBlank()) return ResultOf2.Failure("ID token has no sub")
 
     val name = listOf("name", "preferred_username").firstNotNullOfOrNull { claim -> payload.string(claim)?.let { cleanText(it, MAX_NAME_LENGTH) } } ?: sub
-    return ResultOf2.Success(IdTokenClaims(sub, name))
+    val signInAge = payload.long("auth_time")?.let { authTime -> (iat ?: nowSeconds) - authTime }
+    return ResultOf2.Success(IdTokenClaims(sub, name, signInAge))
 }
 
 /** Compares two strings without leaking the position of the first difference through timing. */

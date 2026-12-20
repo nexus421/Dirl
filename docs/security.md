@@ -118,7 +118,11 @@ A host behind a jump host gets the "Address seen by hosts behind it" of the jump
   in a signed cookie, the server keeps no state for it. A callback URL works once.
 - The ID token comes straight from the token endpoint over TLS and is not signature-checked (OIDC Core 3.1.3.7).
   `iss`, `aud`, `azp`, `exp`, `iat` and `nonce` are checked.
-- `forceReauth` sends `prompt=login`, Dirl cannot check that the provider honoured it.
+- `forceReauth` sends `prompt=login`. That is only a parameter in the browser's URL, so Dirl also compares `auth_time`
+  with `iat` in the ID token and refuses a sign-in more than 60 seconds older than the login. A new sign-in helps, a
+  wrong provider clock does not matter. Not covered: a provider that sends no `auth_time` (Pocket ID before 2.10.0),
+  there only its own setting helps ("Requires Re-Authentication" in Pocket ID), and a provider session stolen within
+  about 11 minutes after a real sign-in, because a login that was started earlier stays valid for 10 minutes.
 - At most four calls to the provider at a time, so a flood of logins cannot block terminals. Rate-limit `/auth/` in
   the reverse proxy. The provider's answers are read without a size limit, it is the party Dirl trusts with the login.
 - Session: `__Host-session` cookie (`Secure`, `HttpOnly`, `SameSite=Strict`), 60 minutes idle, 12 hours at most. The

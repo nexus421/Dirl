@@ -39,7 +39,7 @@ every login.
 | `clientId`        | required                | Client ID at the provider                                                         |
 | `clientSecret`    | required                | Secret of the confidential client                                                 |
 | `allowedSubjects` | `[]`                    | `sub` values that are always allowed (break-glass). If set, only they may create the vault |
-| `forceReauth`     | `true`                  | Asks the provider for a fresh sign-in on every login (`prompt=login`)             |
+| `forceReauth`     | `true`                  | Asks the provider for a fresh sign-in on every login (`prompt=login`) and checks it if the provider sends `auth_time` |
 | `scopes`          | `["openid", "profile"]` | Must contain `openid`                                                             |
 
 `session`: `idleTimeoutMinutes` (default `60`) and `maxAgeHours` (default `12`).
@@ -64,6 +64,10 @@ When a login fails because of the provider, the login page tells the two cases a
 reachable" (HTTP 503) goes away by itself once the provider answers again. "Dirl's login settings do not match the
 identity provider" (HTTP 500) needs a change: the server log names the reason, for example another issuer in the
 discovery document, an endpoint without `https` or a client ID or secret the token endpoint refuses.
+
+"Your identity provider did not ask for a new sign-in" means that `forceReauth` is on and the provider used an existing
+session. Sign in again. If it comes back every time, the provider ignores `prompt=login`: sign out there first or set
+`forceReauth` to `false`.
 
 Tested with Pocket ID: under Access "Selected user groups", optionally "Requires Re-Authentication", the issuer is the
 base URL (`https://id.example.com`). Authentik and Keycloak use longer issuers such as

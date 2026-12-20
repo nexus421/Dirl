@@ -32,6 +32,8 @@ data class MockUser(val sub: String, val name: String)
  * @property clientSecret The secret the token endpoint expects from the client.
  * @property users Users offered on the authorization page.
  * @property autoLogin If set, `/authorize` redirects back immediately as this user, for automated tests.
+ * @property signedInSecondsAgo Age of the sign-in in `auth_time`. The default is a fresh one, more stands for a provider
+ *   session that was used again without asking the user.
  */
 class MockOidcProvider(
     port: Int = 0,
@@ -39,6 +41,7 @@ class MockOidcProvider(
     val clientSecret: String = "mock-client-secret",
     val users: List<MockUser> = listOf(MockUser("dev-ada", "Ada Lovelace"), MockUser("dev-bob", "Bob Builder")),
     var autoLogin: MockUser? = null,
+    var signedInSecondsAgo: Long = 0,
 ) : AutoCloseable {
 
     private data class PendingCode(val user: MockUser, val nonce: String, val challenge: String, val redirectUri: String, val clientId: String)
@@ -98,6 +101,7 @@ class MockOidcProvider(
             put("sub", pending.user.sub)
             put("name", pending.user.name)
             put("nonce", pending.nonce)
+            put("auth_time", now - signedInSecondsAgo)
             put("iat", now)
             put("exp", now + 300)
         }

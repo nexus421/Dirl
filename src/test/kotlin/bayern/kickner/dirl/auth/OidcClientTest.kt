@@ -2,6 +2,7 @@ package bayern.kickner.dirl.auth
 
 import bayern.kickner.dirl.ResultOf2
 import bayern.kickner.dirl.config.OidcConfig
+import bayern.kickner.dirl.toBase64Url
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -194,6 +195,7 @@ class OidcClientTest {
     private fun withProvider(
         discovery: () -> Pair<Int, String> = { 200 to """{"issuer":"ISSUER","authorization_endpoint":"ISSUER/authorize","token_endpoint":"ISSUER/token"}""" },
         token: () -> Pair<Int, String> = { 200 to "{}" },
+        forceReauth: Boolean = true,
         block: (issuer: String, client: OidcClient) -> Unit,
     ) {
         val provider = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -207,7 +209,8 @@ class OidcClientTest {
         provider.createContext("/token") { ex -> answer(ex, token()) }
         provider.start()
         try {
-            block(issuer, OidcClient(OidcConfig(issuer = issuer, clientId = "dirl", clientSecret = "secret"), "https://x/cb", clock = { now }))
+            val config = OidcConfig(issuer = issuer, clientId = "dirl", clientSecret = "secret", forceReauth = forceReauth)
+            block(issuer, OidcClient(config, "https://x/cb", clock = { now }))
         } finally {
             provider.stop(0)
         }
@@ -287,5 +290,77 @@ class OidcClientTest {
             val state = URI(start.redirectUrl).query.split('&').first { it.startsWith("state=") }.removePrefix("state=")
             assertIs<LoginError.ProviderUnavailable>(assertIs<ResultOf2.Failure<LoginError>>(client.finishLogin(start.cookie, state, "code", null, null)).value)
         }
+    }
+
+    /**
+     * A complete login against a provider whose clock is [providerAhead] seconds ahead of Dirl's. The user signs in
+     * there [signIn] seconds after the login started, a negative value is an older provider session that was used again.
+     *
+     * @param duration Seconds between start and callback.
+     * @param authTime The `auth_time` claim as JSON, `null` leaves it out.
+     * @param withIat Whether the token has an `iat`.
+     */
+    private fun login(
+        signIn: Long = 5,
+        duration: Long = 10,
+        providerAhead: Long = 0,
+        forceReauth: Boolean = true,
+        withIat: Boolean = true,
+        authTime: (Long) -> String? = { "$it" },
+    ): ResultOf2<IdTokenClaims, LoginError> {
+        // Claims are whole seconds, Dirl's start is not.
+        val started = 1_800_000_000_900L
+        now = started
+        var nonce = ""
+        var result: ResultOf2<IdTokenClaims, LoginError>? = null
+        var issuerUrl = ""
+        val token = {
+            val issuedAt = now / 1000 + providerAhead
+            val claims = listOfNotNull(
+                """"iss":"$issuerUrl","aud":"dirl","sub":"user-1","name":"Ada","nonce":"$nonce","exp":${issuedAt + 300}""",
+                if (withIat) """"iat":$issuedAt""" else null,
+                authTime(started / 1000 + signIn + providerAhead)?.let { """"auth_time":$it""" },
+            )
+            val payload = claims.joinToString(",", "{", "}").toByteArray().toBase64Url()
+            200 to """{"id_token":"e30.$payload.mock"}"""
+        }
+        withProvider(token = token, forceReauth = forceReauth) { issuer, client ->
+            issuerUrl = issuer
+            val start = assertIs<ResultOf2.Success<LoginStart>>(client.startLogin()).value
+            val query = URI(start.redirectUrl).query.split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+            nonce = query.getValue("nonce")
+            now += duration * 1000
+            result = client.finishLogin(start.cookie, query["state"], "code", null, null)
+        }
+        return result!!
+    }
+
+    private fun assertAccepted(result: ResultOf2<IdTokenClaims, LoginError>, case: String) =
+        assertEquals("user-1", assertIs<ResultOf2.Success<IdTokenClaims>>(result, "$case: $result").value.sub)
+
+    @Test
+    fun `with forceReauth an older provider session is refused`() {
+        listOf(-61L, -3600, -43_200).forEach { assertIs<ResultOf2.Failure<LoginError>>(login(signIn = it), "signed in at $it s") }
+        assertIs<ResultOf2.Failure<LoginError>>(login(signIn = -3600, withIat = false), "without iat")
+        assertAccepted(login(signIn = -3600, forceReauth = false), "forceReauth off")
+    }
+
+    @Test
+    fun `a fresh sign-in is accepted, however long it takes`() {
+        listOf(0L, 1, 60, 300, 590).forEach { assertAccepted(login(signIn = it, duration = it + 1), "signed in after $it s") }
+        assertAccepted(login(signIn = 5, duration = 590), "a long pause after the sign-in")
+    }
+
+    @Test
+    fun `a wrong provider clock neither refuses a fresh sign-in nor hides an old one`() {
+        listOf(-300L, -61, -5, -1, 1, 5, 60).forEach { ahead ->
+            assertAccepted(login(providerAhead = ahead), "provider $ahead s ahead")
+            assertIs<ResultOf2.Failure<LoginError>>(login(signIn = -3600, providerAhead = ahead), "old session, provider $ahead s ahead")
+        }
+    }
+
+    @Test
+    fun `a provider that sends no usable auth_time is accepted`() {
+        listOf(null, "null", "\"soon\"", "{}").forEach { claim -> assertAccepted(login(signIn = -3600, authTime = { claim }), "auth_time $claim") }
     }
 }

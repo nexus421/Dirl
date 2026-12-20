@@ -198,13 +198,13 @@ The terminal WebSocket carries terminal bytes as binary frames, text frames are 
 
 Verified:
 
-- 266 tests, 36 of them against real sshd. They cover every route against the guards, the vault and its key file,
-  a vault written by 1.2.0, the encryption and key derivation on their own, session lifetimes, OIDC including a
-  flood of logins and a slow provider, access control including revokes during a request, the key export and the
-  host key pin through their routes, passphrase change, backup and sealing from the settings, uploads (broken
-  transfers, planted temporary files, kept modes), a hostile SFTP server, the `authorized_keys` lines and the command
-  that installs them in real shells, `from=` lists against OpenSSH, snippets and their import, metrics, the update
-  check and the log format.
+- 271 tests, 36 of them against real sshd. They cover every route against the guards, the vault and its key file, a
+  vault written by 1.2.0, the encryption and key derivation on their own, session lifetimes, OIDC including a flood of
+  logins, a slow provider and a provider session used again despite `forceReauth`, access control including revokes
+  during a request, the key export and the host key pin through their routes, passphrase change, backup and sealing
+  from the settings, uploads (broken transfers, planted temporary files, kept modes), a hostile SFTP server, the
+  `authorized_keys` lines and the command that installs them in real shells, `from=` lists against OpenSSH, snippets
+  and their import, metrics, the update check and the log format.
 - Every page in a browser at desktop and phone width, light and dark.
 - `authorized_keys` lines and the `Match` block against OpenSSH 9.2 and 10.2.
 - The fat JAR negotiates `mlkem768x25519-sha256` with OpenSSH 10.2 on Java 21 and 25, ML-KEM from BouncyCastle. The

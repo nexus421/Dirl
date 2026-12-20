@@ -60,7 +60,7 @@ enum class UnlockMode {
  *   managed in the UI. Normally empty: the user who creates the vault is allowed automatically and grants access
  *   to others under Settings. Only needed when nobody in the UI list can log in any more.
  * @property forceReauth Sends `prompt=login` so the provider asks for a fresh sign-in on every login, even with an
- *   existing provider session.
+ *   existing provider session. If the ID token has an `auth_time`, a login without a fresh sign-in is refused.
  * @property scopes Requested scopes. `openid` is mandatory, `profile` provides the display name.
  */
 @Serializable
