@@ -48,3 +48,10 @@ Check here before raising a point again.
 - Decision: implemented
 - Reason: the concept still said "noch nichts gebaut", used termix paths and said sshj has no ML-KEM, against
   docs/security.md. Marked as historical at the top and in the README link, the content stays as planned.
+
+## 2026-12-21: One wording for Docker
+- Source: "Correction list: toolbox repos and website", D3
+- Location: docs/deployment.md, Kovexy docs/deployment.md and README.md
+- Decision: implemented
+- Reason: Dirl put Docker next to systemd as equal, Kovexy argued against images. Now both say the fat JAR is the
+  recommended way, Dirl's image is an offer for Docker hosts, Kovexy has none yet and asks for an issue.

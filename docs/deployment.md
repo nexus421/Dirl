@@ -1,6 +1,7 @@
 # Deployment
 
-Dirl runs as a service with systemd or as a Docker container, in both cases behind a reverse proxy that does TLS.
+The recommended way is the fat JAR as a systemd service. The Docker image is an offer for hosts that run everything
+in Docker. Both run behind a reverse proxy that does TLS.
 
 ## Install with systemd
 
