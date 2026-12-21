@@ -97,9 +97,9 @@ As a service with systemd or Docker see [Deployment](docs/deployment.md). Withou
 
 Dirl does one thing: SSH access to your servers from the browser, for one person or a small team. It is reduced to
 what that needs and aims to be simple, stable, secure and reliable. A feature has to earn its place, because every
-feature is one more thing to configure and maintain.
+feature is one more thing to configure and maintain. The name is Bavarian for door.
 
-It exists because tools like Termix grew too fast for my taste. Many features, many small bugs, a lot to trust.
+It replaced Termix, which grew too fast for my taste. Many features, many small bugs, a lot to trust.
 Dirl follows KISS instead.
 
 Dirl is written with AI. Code, tests and documentation were created with Claude by Anthropic, directed, tested and

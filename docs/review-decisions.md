@@ -55,3 +55,10 @@ Check here before raising a point again.
 - Decision: implemented
 - Reason: Dirl put Docker next to systemd as equal, Kovexy argued against images. Now both say the fat JAR is the
   recommended way, Dirl's image is an offer for Docker hosts, Kovexy has none yet and asks for an issue.
+
+## 2026-12-21: Name and predecessor in the README
+- Source: "Correction list: toolbox repos and website", D6, D7, D18
+- Location: README.md "Why Dirl"
+- Decision: implemented in part, the toolbox line is deferred
+- Reason: the README now explains the name and says that Dirl replaced Termix. The "Part of the toolbox" line with
+  the article link waits for the family name and the published article.
