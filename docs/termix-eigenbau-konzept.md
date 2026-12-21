@@ -1,6 +1,10 @@
 # Termix-Eigenbau in Kotlin/Ktor (Konzept)
 
-Stand: 15.10.2026 · Status: Konzept, noch nichts gebaut · Arbeitstitel offen
+Stand: 15.10.2026 · Status: historisch, umgesetzt in Dirl 1.0
+
+> **Historisch.** Das ist die Planung vom Oktober 2026, bevor Dirl gebaut war. Pfade, Namen und einzelne Aussagen
+> (etwa zu ML-KEM) haben sich seitdem geändert. Den aktuellen Stand beschreiben [README](../README.md) und
+> [docs/](.).
 
 Kennzeichnung: **[geprüft]** = am Quellcode, an der Doku oder per Test in einer Sandbox belegt. **[Spike]** = erst im Spike prüfbar. Alle Kotlin-Snippets sind **ungetestet**, weil Maven Central aus der Prüfumgebung gesperrt war und kein JVM-Build lief.
 

@@ -41,3 +41,10 @@ Check here before raising a point again.
 - Decision: implemented
 - Reason: Dirl and Kovexy named only Pocket ID, which is switched off at home. Both run against Kodic in production,
   Dirl with forceReauth on. Pocket ID stays named, it was tested.
+
+## 2026-12-21: Concept reads like the current state
+- Source: "Correction list: toolbox repos and website", fixes for Dirl
+- Location: docs/termix-eigenbau-konzept.md, README.md
+- Decision: implemented
+- Reason: the concept still said "noch nichts gebaut", used termix paths and said sshj has no ML-KEM, against
+  docs/security.md. Marked as historical at the top and in the README link, the content stays as planned.
