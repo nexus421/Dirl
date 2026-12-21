@@ -26,3 +26,18 @@ Check here before raising a point again.
   again, systemd gives up after 5 starts in 10 seconds (one start takes about 0.7 s). Accepted: on a host where
   one start takes over 2 s the limit never hits, and in key file mode every start adds an unlock to the audit
   log. Adding 64 to Dirl's RestartPreventExitStatus is not needed, Dirl never ends with 64.
+
+## 2026-12-21: Config handover in the systemd unit
+- Source: "Correction list: toolbox repos and website", D10
+- Location: deploy/dirl.service
+- Decision: rejected
+- Reason: StandardInput=file: hands over one file, Dirl needs two in key file mode (config and kek). Copying both
+  into /run/dirl (54b9720) also works in an unprivileged container. The family rule: StandardInput=file: for one
+  file, the /run copy for two, Kovexy keeps its config in /var/lib/kovexy because the UI writes it.
+
+## 2026-12-21: Kodic as tested provider
+- Source: "Correction list: toolbox repos and website", D18 and section "Website kickner.bayern"
+- Location: docs/configuration.md, docs/security.md, docs/development.md, Kovexy docs/deployment.md, website
+- Decision: implemented
+- Reason: Dirl and Kovexy named only Pocket ID, which is switched off at home. Both run against Kodic in production,
+  Dirl with forceReauth on. Pocket ID stays named, it was tested.

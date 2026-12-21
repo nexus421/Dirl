@@ -213,7 +213,7 @@ Verified:
 - Resetting a host behind a jump host while it streams output keeps the jump host and the other hosts behind it
   connected and leaves no sshj threads behind, in the integration test and in the demo with `top` running.
 - The whole suite on Java 21 (Debian 13's default) as well as on Java 25 (the Docker image).
-- Login against a real Pocket ID instance.
+- Login against real Pocket ID and Kodic instances, with Kodic in production and `forceReauth` on.
 - In production in an Incus LXC behind Zoraxy, with `DynamicUser=yes`: idle terminals stay usable, the sandboxing
   works, `memory.swap.max` is `0`.
 - The fat JAR with `-Xmx256m` through a whole session against the mock provider and two OpenSSH servers.

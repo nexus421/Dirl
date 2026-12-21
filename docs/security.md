@@ -38,7 +38,7 @@ What you should do:
 
 ## Access
 
-- Two gates: the provider's restriction of the client (in Pocket ID a user group), then Dirl's list of allowed users.
+- Two gates: the provider's restriction of the client (in Kodic and Pocket ID a group), then Dirl's list of allowed users.
   Other accounts end up as access requests under Settings (the latest 20, in memory). A request under the display name
   of an allowed user is marked. Display names lose control and formatting characters and are cut to 80 characters.
 - The list is checked on every request and again once a request body arrived, so a form held back over a removal

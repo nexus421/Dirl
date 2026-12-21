@@ -70,8 +70,10 @@ discovery document, an endpoint without `https` or a client ID or secret the tok
 session. Sign in again. If it comes back every time, the provider ignores `prompt=login`: sign out there first or set
 `forceReauth` to `false`.
 
-Tested with Pocket ID: under Access "Selected user groups", optionally "Requires Re-Authentication", the issuer is the
-base URL (`https://id.example.com`). Authentik and Keycloak use longer issuers such as
+Tested with [Kodic](https://github.com/nexus421/Kodic) and Pocket ID. In both the issuer is the base URL
+(`https://id.example.com`). Kodic: add an app that runs "On its own server", limit "Who may sign in" to a group,
+optionally tick "Always ask for the passkey". Pocket ID: under Access "Selected user groups", optionally "Requires
+Re-Authentication". Authentik and Keycloak use longer issuers such as
 `https://auth.example.com/application/o/dirl/` or `https://kc.example.com/realms/home`.
 
 ## Unlocking
