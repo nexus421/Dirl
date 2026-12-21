@@ -51,7 +51,8 @@ for every user and access request. Without `allowedSubjects` the first user the 
 ## Command line
 
 `config=<path>` (default `/etc/dirl/config.json`) and `check` (validate and exit). Exit codes: `0` success with
-`check`, `1` unexpected failure, `78` config rejected or port in use, which systemd does not restart.
+`check`, `1` failed start (for example a port in use) or unexpected failure, `78` config rejected, which systemd does not
+restart.
 
 ## OIDC provider
 

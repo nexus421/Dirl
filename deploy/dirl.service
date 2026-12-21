@@ -20,7 +20,7 @@ ExecStartPre=+/bin/sh -c 'install -m 0400 -o "$$(stat -c %%u /run/dirl)" /etc/di
 #ExecStartPre=+/bin/sh -c 'install -m 0400 -o "$$(stat -c %%u /run/dirl)" /etc/dirl/kek /run/dirl/kek'
 ExecStart=/usr/bin/java -Xmx256m -XX:+ExitOnOutOfMemoryError -jar /opt/dirl/dirl.jar config=/run/dirl/config.json
 Restart=on-failure
-# 78 is a rejected config or a port that cannot be bound, a restart does not fix either.
+# 78 is a rejected config, a restart does not fix it. A port in use ends with 1 and is tried again.
 RestartPreventExitStatus=78
 UMask=0077
 LimitCORE=0

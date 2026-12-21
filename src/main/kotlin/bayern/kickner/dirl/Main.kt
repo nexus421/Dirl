@@ -24,7 +24,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.io.File
-import java.net.BindException
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -40,7 +39,7 @@ private fun argValue(args: Array<String>, key: String): String? = args.firstNotN
 /** Default location of the config file. */
 const val DEFAULT_CONFIG_PATH = "/etc/dirl/config.json"
 
-/** Exit code for a rejected config or a port that cannot be bound (`EX_CONFIG` from sysexits.h). */
+/** Exit code for a rejected config (`EX_CONFIG` from sysexits.h). */
 const val EXIT_CONFIG = 78
 
 /**
@@ -50,7 +49,8 @@ const val EXIT_CONFIG = 78
  * - `config=<path>` config file, default [DEFAULT_CONFIG_PATH].
  * - `check` only validates the config and exits.
  *
- * Exit codes: `0` success, `1` unexpected failure, [EXIT_CONFIG] for a broken config or an unusable port.
+ * Exit codes: `0` success, `1` failed start (for example a port in use) or unexpected failure, [EXIT_CONFIG] for a
+ * broken config.
  */
 fun main(args: Array<String>) {
     val configFile = File(argValue(args, "config") ?: DEFAULT_CONFIG_PATH)
@@ -89,9 +89,8 @@ fun main(args: Array<String>) {
     runCatching {
         embeddedServer(CIO, port = config.port, host = config.host) { dirlModule(dirl) }.start(wait = true)
     }.onFailure {
-        val bindFailed = it is BindException || it.cause is BindException
         staticLog(KLogger.Level.CRASH, TAG) { "Server stopped: ${it.stackTraceToString()}" }
-        exitProcess(if (bindFailed) EXIT_CONFIG else 1)
+        exitProcess(1)
     }
 }
 
