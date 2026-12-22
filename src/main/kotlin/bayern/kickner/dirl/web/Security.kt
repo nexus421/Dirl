@@ -132,9 +132,9 @@ fun Application.installGuards(dirl: Dirl) {
     // After the transformation: a form is read completely by then, a multipart body only starts and its handler checks
     // again between the parts.
     receivePipeline.intercept(ApplicationReceivePipeline.After) {
-        // A WebSocket upgrade takes the raw stream through here as well, possibly only later. WebSockets check the
-        // session with their own watchdog.
-        if (call.request.headers[HttpHeaders.Upgrade].equals("websocket", ignoreCase = true).not()) call.ensureStillAuthorized(dirl)
+        // A WebSocket upgrade, always a GET, takes the raw stream through here as well, possibly only later. WebSockets
+        // check the session with their own watchdog. The method decides, any form can carry an Upgrade header.
+        if (call.request.httpMethod != HttpMethod.Get) call.ensureStillAuthorized(dirl)
     }
 }
 
