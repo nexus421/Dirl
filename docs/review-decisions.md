@@ -62,3 +62,120 @@ Check here before raising a point again.
 - Decision: implemented in part, the toolbox line is deferred
 - Reason: the README now explains the name and says that Dirl replaced Termix. The "Part of the toolbox" line with
   the article link waits for the family name and the published article.
+
+## 2026-12-21: Same default port in Dirl, KNot and Noggerl
+- Source: "Correction list: toolbox repos and website", D12
+- Location: AppConfig.kt port 8080 in Dirl, KNot listenPort, Noggerl, Argos config.example.json webhook
+- Decision: rejected
+- Reason: every service runs in its own container, so the ports do not collide. Moving KNot would break
+  installations without listenPort, Dirl's config is stable since 1.0. Every example config sets the port.
+
+## 2026-12-21: Minimum docs set across the repos
+- Source: "Correction list: toolbox repos and website", D14
+- Location: docs/ of all six repos
+- Decision: implemented as a rule, no file changed
+- Reason: the minimum is README, SECURITY.md, docs/configuration.md, deployment.md, security.md, development.md.
+  decisions.md stays optional, Dirl gets none (its decisions are in the historical concept, docs/security.md and
+  this log). Concepts stay where they are, Kovexy's outside the public repo on purpose.
+
+## 2026-12-21: Copyright holder in KNot
+- Source: "Correction list: toolbox repos and website", D2
+- Location: KNot LICENSE and README.md
+- Decision: implemented
+- Reason: KNot named the GitHub account nexus421, every other repo names Marvin Kickner.
+
+## 2026-12-21: One license for the family
+- Source: "Correction list: toolbox repos and website", D1
+- Location: LICENSE of all six repos
+- Decision: rejected
+- Reason: MIT for Dirl, Argos, KNot and Noggerl, Apache 2.0 with NOTICE for Kovexy and Kodic (reason in Kodic
+  docs/decisions.md). Both Apache READMEs already explain it, relicensing brings little.
+
+## 2026-12-21: AI disclosure worded differently per repo
+- Source: "Correction list: toolbox repos and website", D4
+- Location: README.md of Kovexy, KNot, Noggerl
+- Decision: rejected
+- Reason: every sentence is true for its repo, the differences are wording only. "reviewed" is added to Kovexy and
+  Noggerl once the review is done.
+
+## 2026-12-21: Supply chain standard across the repos
+- Source: "Correction list: toolbox repos and website", D16
+- Location: .github/dependabot.yml and workflows of all six repos
+- Decision: implemented for Kodic, deferred for the rest
+- Reason: Kodic pinned its actions to hashes without Dependabot, so they never got updates. It now has the same
+  weekly pull request as Dirl and Argos. Dirl and Kodic matter most. Dependabot for Kovexy and Noggerl, hash pinning
+  for KNot and verification-metadata.xml outside Dirl and Kovexy wait.
+
+## 2026-12-21: Toolchain across the repos
+- Source: "Correction list: toolbox repos and website", D17
+- Location: build.gradle.kts of Kovexy and KNot, README badges of KNot and Noggerl
+- Decision: deferred
+- Reason: Dirl and Kodic already use Kotlin 2.5.0 and Shadow and state Java in badge and quick start. Kotlin 2.5.0
+  for Kovexy and KNot, Shadow for KNot and badges for KNot and Noggerl wait.
+
+## 2026-12-21: Kodic called itself a proof of concept
+- Source: "Correction list: toolbox repos and website", D5 and fixes for Kodic
+- Location: Kodic README.md
+- Decision: implemented
+- Reason: Kodic runs in production. The warning became a note: in production, 1.0 after the test phase, breaking
+  changes announced until then.
+
+## 2026-12-21: Kodic concept header still said draft
+- Source: "Correction list: toolbox repos and website", fixes for Kodic
+- Location: Kodic docs/konzept.md lines 5 and 7
+- Decision: implemented
+- Reason: the concept is kept up to date with the code, only its header said "Entwurf" and "Proof of Concept".
+  Now "umgesetzt (0.7.0), wird mit dem Code gepflegt" and "läuft produktiv".
+
+## 2026-12-21: Pocket ID v3 features in Kodic's concept and README
+- Source: "Correction list: toolbox repos and website", fixes for Kodic
+- Location: Kodic docs/konzept.md line 11, README.md "Background"
+- Decision: implemented
+- Reason: the concept named LDAP and custom claims as new in Pocket ID 3.0. LDAP came with 0.25.0, custom claims
+  existed at least since 0.29.0 (Pocket ID changelog). 3.0 brought the MCP server, Terraform, HA and theming.
+  Both texts now keep the two apart.
+
+## 2026-12-21: Kodic command line tools were never tried
+- Source: "Correction list: toolbox repos and website", fixes for Kodic
+- Location: Kodic docs/deployment.md "Command line tools"
+- Decision: implemented
+- Reason: the systemd-run call for recover and rotate-key ran next to the running service. systemd does not
+  document two units under the same dynamic user at once, and StateDirectory= can change the owner of the data. The
+  call now runs while Kodic is stopped. Tested on the production server: check, recover, passkey added through the
+  link, sign-in to Dirl afterwards. rotate-key was not run, it would replace the signing key.
+
+## 2026-12-21: Kovexy status, Zoraxy and internal notes
+- Source: "Correction list: toolbox repos and website", D5, D6 and fixes for Kovexy
+- Location: Kovexy README.md, docs/story.md, docs/superpowers/
+- Decision: implemented
+- Reason: the README said "proof of concept" and "Not yet run in real operation", Kovexy runs on a test server.
+  story.md never said that Kovexy is meant to replace Zoraxy at home, now it does and calls Zoraxy the benchmark.
+  docs/superpowers held agent plans and specs with stale status lines, linked from nowhere, removed (history keeps
+  them).
+
+## 2026-12-21: KNot brought to the family standard
+- Source: "Correction list: toolbox repos and website", D2, D6, D10, D11, D15, D17, D18, D19 and fixes for KNot
+- Location: KNot build, src, knot.service, README.md, docs/, CLAUDE.md, .idea/
+- Decision: implemented, KNot 1.2.0
+- Reason: Kotlin 2.5.0, Ktor 3.6.3, Gradle 9.9.4, KotNexLib replaced by an own ResultOf2. config=- reads the config
+  from standard input, the unit runs with DynamicUser and StandardInput=file: like Argos, the old setup with
+  /home/knot and run.sh keeps working and docs/deployment.md describes the move. /healthz added, /health stays as
+  alias. README with Scope, Kovexy as proxy example, the gap KNot fills in "Why KNot", IDE files no longer
+  tracked, CLAUDE.md added. Verified end to end against an SMTP server with STARTTLS and AUTH: 1.1.2 and 1.2.0 send
+  the same mails, from a config file and with config=-. Still open: the Ktor plugin instead of Shadow (D17).
+
+## 2026-12-22: Argos CLAUDE.md in English and what Argos replaced
+- Source: "Correction list: toolbox repos and website", D6, D15 and fixes for Argos
+- Location: Argos CLAUDE.md, README.md "Why Argos"
+- Decision: implemented
+- Reason: CLAUDE.md was the only German one of the family, translated without changing the content. The README now
+  says that Argos replaced Kuvasz and why.
+
+## 2026-12-22: Noggerl brought to the family standard
+- Source: "Correction list: toolbox repos and website", D6, D7, D11, D14, D19 and fixes for Noggerl
+- Location: Noggerl README.md, SECURITY.md, docs/security.md, docs/deployment.md
+- Decision: implemented
+- Reason: docs/security.md added, every statement that can be tried was checked against the released 0.1.1. README
+  with the shared Scope section and "Why Noggerl" (replaced Mealie, named after a dish). The memory figure of 130 MB
+  was too low: measured with -Xmx384m about 150 MB after the start and 388 MB after four photos, now "plan 512 MB".
+  The install block downloads JAR, unit and example config and checks the SHA-256 sum like Argos and KNot.
