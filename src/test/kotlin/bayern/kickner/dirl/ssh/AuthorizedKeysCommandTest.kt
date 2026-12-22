@@ -1,10 +1,12 @@
 package bayern.kickner.dirl.ssh
 
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -28,6 +30,8 @@ class AuthorizedKeysCommandTest {
     private fun run(shell: String, home: File, command: String): Int {
         val process = ProcessBuilder(shell, "-c", command).apply {
             environment()["HOME"] = home.absolutePath
+            // Tools that decode their input meet bytes that are no UTF-8, see the test with another encoding
+            environment()["LC_ALL"] = "C.UTF-8"
             redirectErrorStream(true)
         }.start()
         process.inputStream.readBytes()
@@ -71,6 +75,39 @@ class AuthorizedKeysCommandTest {
             assertEquals(1, File(ssh, "authorized_keys").readLines().count { blob in it }, shell)
             assertEquals("700", mode(ssh), shell)
             assertEquals("600", mode(File(ssh, "authorized_keys")), shell)
+            home.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a key whose comment is not UTF-8 stays`() {
+        val command = assertNotNull(authorizedKeysCommand(line, key))
+        val latin1 = "ssh-ed25519 AAAABERT bert@b\u00fcro"
+        for (shell in shells) {
+            val home = Files.createTempDirectory("dirl-home").toFile()
+            val file = File(home, ".ssh").apply { mkdir() }.resolve("authorized_keys")
+            file.writeText(listOf(otherKeys[0], latin1, oldLine, otherKeys[1]).joinToString("\n"), Charsets.ISO_8859_1)
+
+            assertEquals(0, run(shell, home, command), shell)
+            assertEquals(listOf(otherKeys[0], latin1, otherKeys[1], line), file.readLines(Charsets.ISO_8859_1), shell)
+            home.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a file of somebody else stays as it is and the command fails`() {
+        val command = assertNotNull(authorizedKeysCommand(line, key))
+        // Stands for keys managed by root: readable, not writable, while the user's own ~/.ssh is
+        val managed = File("/etc/passwd")
+        assumeFalse(managed.canWrite(), "root may write every file")
+        for (shell in shells) {
+            val home = Files.createTempDirectory("dirl-home").toFile()
+            val file = File(home, ".ssh").apply { mkdir() }.resolve("authorized_keys")
+            Files.createSymbolicLink(file.toPath(), managed.toPath())
+
+            val exitCode = run(shell, home, command)
+            assertTrue(Files.isSymbolicLink(file.toPath()), "$shell replaced the file by: ${file.readText()}")
+            assertNotEquals(0, exitCode, shell)
             home.deleteRecursively()
         }
     }
