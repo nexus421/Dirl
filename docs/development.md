@@ -157,8 +157,13 @@ values, with their SHA-256 sums in [SHA256SUMS](../src/main/resources/static/ven
 | `auth`             | OIDC client, ID token checks, sessions, access control                          |
 | `ssh`              | Keys, jump host routes, connection manager, metrics                             |
 | `web`              | Guards, layout, error pages, the routes of every page, terminal, presence, SFTP |
-| `resources/static` | `app.css`, `app.js`, `terminal.js`, manifest and icons, vendored xterm.js       |
+| `resources/static` | `app.css`, `app.js`, `terminal.js`, manifest, logo and icons, vendored xterm.js |
 | test `dev`         | Mock OIDC provider, `devRun` and `demoRun`                                      |
+
+The logo exists twice: `favicon.svg` is still (browser tab, app bar), `logo.svg` lights up once when the page loads
+(login, unlock, setup, README). A change to the drawing goes into both and into the PNG files under `icons`, which are
+rendered from `favicon.svg`. `app-180.png` and `app-maskable-512.png` fill the whole square with a smaller drawing,
+because the phone cuts the corners.
 
 Conventions follow [DemoAiProject](https://github.com/nexus421/DemoAiProject). Deliberate deviations: Shadow instead
 of the Ktor plugin, Klogger's SLF4J provider instead of `slf4j-simple`, server-rendered kotlinx.html instead of

@@ -220,6 +220,8 @@ class SnippetFolderTest {
         assertTrue(panel.contains("&lt;img src=x onerror=alert(1)&gt;"), panel)
         assertTrue(panel.contains("<summary>&lt;i&gt;x&lt;/i&gt;"), panel)
         assertTrue(panel.contains("data-send=\"echo &quot;&lt;b&gt;&quot; '&amp;amp;'"), panel)
-        assertTrue(listOf("<img", "<i>", "<b>").none { page.contains(it) }, "no markup from a snippet reaches the page")
+        assertTrue(listOf("<i>", "<b>").none { page.contains(it) }, "no markup from a snippet reaches the page")
+        val images = Regex("<img[^>]*>?").findAll(page).map { it.value }.toList()
+        assertEquals(listOf("<img alt=\"\" src=\"/static/favicon.svg\" class=\"logo\">"), images, "the only image is the logo in the app bar")
     }
 }

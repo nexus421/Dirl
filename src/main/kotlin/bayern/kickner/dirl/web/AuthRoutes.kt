@@ -19,6 +19,7 @@ import kotlinx.html.a
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.h2
+import kotlinx.html.img
 import kotlinx.html.p
 import kotlinx.html.pre
 import kotlinx.html.span
@@ -180,6 +181,7 @@ private suspend fun ApplicationCall.loginPage(error: String?, status: HttpStatus
             }
             div("login-panel") {
                 div("login-card") {
+                    img(alt = "", src = LOGO, classes = "login-sign")
                     h2 { +"Sign in" }
                     p("muted") { +"with your identity provider" }
                     if (error != null) notice("error", error)

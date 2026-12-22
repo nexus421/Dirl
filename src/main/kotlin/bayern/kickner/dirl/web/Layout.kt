@@ -29,6 +29,7 @@ import kotlinx.html.head
 import kotlinx.html.header
 import kotlinx.html.hiddenInput
 import kotlinx.html.id
+import kotlinx.html.img
 import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.link
@@ -67,6 +68,12 @@ enum class PageFrame {
     /** No app bar, the page lays out the whole width itself, for the login. */
     SPLIT,
 }
+
+/**
+ * The logo as a neon sign that flickers on once when the page loads, for the pages before the work. The motion is CSS
+ * inside the file and stops with `prefers-reduced-motion`. Everywhere else `favicon.svg` shows the same sign still.
+ */
+const val LOGO = "/static/logo.svg"
 
 /**
  * Messages shown after a successful POST and redirect. The redirect only carries the key (`?done=host-saved`), so
@@ -171,7 +178,8 @@ suspend fun ApplicationCall.page(
             if (session != null && bare.not()) attributes["data-presence"] = PRESENCE_PATH
             if (bare.not()) header("appbar") {
                 a(href = "/", classes = "brand") {
-                    span("logo") { +">_" }
+                    // Still, every click loads a new page and LOGO would light up again each time.
+                    img(alt = "", src = "/static/favicon.svg", classes = "logo")
                     +"Dirl"
                 }
                 if (session != null) {
@@ -198,7 +206,7 @@ suspend fun ApplicationCall.page(
                 if (flash != null && bare.not()) notice("success", flash)
                 if (frame == PageFrame.CENTER) div("center-card") {
                     a(href = "/", classes = "brand") {
-                        span("logo") { +">_" }
+                        img(alt = "", src = LOGO, classes = "logo")
                         +"Dirl"
                     }
                     if (flash != null) notice("success", flash)

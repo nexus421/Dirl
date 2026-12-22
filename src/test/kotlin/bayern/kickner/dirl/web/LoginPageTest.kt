@@ -45,6 +45,8 @@ class LoginPageTest {
             assertTrue(page.contains("<div class=\"term-line term-found\" style=\"--i:$index\">") && page.contains("<span class=\"term-name\">$name</span>"), name)
         }
         assertTrue(page.contains("not signed in yet"))
+        val card = page.substringAfter("<div class=\"login-card\">")
+        assertTrue(card.substringBefore("<h2>Sign in</h2>").contains("src=\"/static/logo.svg\""), "the logo lights up above the sign in")
         assertEquals(1, Regex("href=\"/auth/start\"").findAll(page).count(), "exactly one sign in")
         assertTrue(page.contains("class=\"btn primary block login-button\""))
         assertFalse(page.contains("class=\"appbar\"") || page.contains("data-presence"), "no app bar and no presence before the login")

@@ -31,10 +31,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class WebTest {
@@ -73,12 +75,52 @@ class WebTest {
         assertEquals("/", manifest["start_url"]?.jsonPrimitive?.content)
         val icons = manifest["icons"]!!.jsonArray.map { it.jsonObject }
         assertEquals(setOf("192x192", "512x512"), icons.map { it["sizes"]!!.jsonPrimitive.content }.toSet(), "Chromium needs both")
+        val maskable = icons.filter { it["purpose"]?.jsonPrimitive?.content == "maskable" }.map { it["src"]!!.jsonPrimitive.content }
+        assertEquals(listOf("/static/icons/app-maskable-512.png"), maskable, "without one Android puts the icon on a white plate")
         (icons.map { it["src"]!!.jsonPrimitive.content to it["sizes"]!!.jsonPrimitive.content } + ("/static/icons/app-180.png" to "180x180")).forEach { (src, sizes) ->
             val icon = client.get(src)
             assertEquals(HttpStatusCode.OK, icon.status, src)
             assertEquals("image/png", icon.headers[HttpHeaders.ContentType], src)
             assertEquals(sizes, pngSize(icon.readRawBytes()), src)
         }
+    }
+
+    @Test
+    fun `the phone icons fill their whole square, the system cuts the corners`() {
+        listOf("app-180.png", "app-maskable-512.png").forEach { name ->
+            val icon = ImageIO.read(assertNotNull(javaClass.getResource("/static/icons/$name"), name))
+            val corners = listOf(0 to 0, icon.width - 1 to 0, 0 to icon.height - 1, icon.width - 1 to icon.height - 1)
+            corners.forEach { (x, y) -> assertEquals(255, icon.getRGB(x, y) ushr 24, "$name is transparent at $x,$y") }
+        }
+    }
+
+    @Test
+    fun `the logo moves before the work and stands still in the app bar`(): Unit = testApplication {
+        val unlocked = dirlWithRelease(null)
+        application { dirlModule(unlocked) }
+        val cookie = "$SESSION_COOKIE=${unlocked.sessions.create(Actor("user-1", "Ada")).token}"
+        val client = noRedirects()
+        val bar = client.get("/") { header(HttpHeaders.Cookie, cookie) }.bodyAsText().substringAfter("<header class=\"appbar\">").substringBefore("</header>")
+        assertTrue(bar.contains("src=\"/static/favicon.svg\""), bar)
+        assertFalse(bar.contains("/static/logo.svg"), "every click loads a new page, the logo would start again each time")
+
+        unlocked.vault.seal(Actor("user-1", "Ada"))
+        val unlock = client.get("/unlock") { header(HttpHeaders.Cookie, cookie) }.bodyAsText().substringAfter("<div class=\"center-card\">")
+        assertTrue(unlock.contains("Unlock vault") && unlock.contains("src=\"/static/logo.svg\""), unlock)
+    }
+
+    @Test
+    fun `the moving logo plays once and only for people who want motion`(): Unit = testApplication {
+        application { dirlModule(dirl) }
+        val client = noRedirects()
+        val logo = client.get("/static/logo.svg")
+        assertEquals(HttpStatusCode.OK, logo.status, "the login page needs it without a session")
+        assertTrue(logo.headers[HttpHeaders.ContentType]!!.startsWith("image/svg+xml"), logo.headers.toString())
+        val svg = logo.bodyAsText()
+        assertFalse(svg.contains("infinite"), "it lights up once and stays on")
+        assertFalse(svg.substringBefore("@media (prefers-reduced-motion: no-preference)").contains("animation"), "motion only inside the media query")
+        assertTrue(svg.contains("animation"), svg)
+        assertFalse(client.get("/static/favicon.svg").bodyAsText().contains("animation"), "Firefox would play it in the tab")
     }
 
     /** `WIDTHxHEIGHT` from the header of a PNG file. */

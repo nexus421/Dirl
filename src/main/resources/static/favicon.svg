@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2f6fed"/><path d="M8 11l6 5-6 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 22h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="4" y1="6" x2="28" y2="26"><stop stop-color="#22d3ee"/><stop offset=".5" stop-color="#5b8dff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#5b8dff" stop-opacity=".34"/><stop offset="1" stop-color="#5b8dff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#0d1017"/>
+  <circle cx="16" cy="16" r="15" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#tube)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="7" stroke-width="2.5"/>
+    <path d="M8.5 9.5l6.5 6.5-6.5 6.5M18.5 22.5h5"/>
+  </g>
+</svg>

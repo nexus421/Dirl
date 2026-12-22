@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/main/resources/static/favicon.svg" width="96" alt="Dirl logo">
+  <img src="src/main/resources/static/logo.svg" width="96" alt="Dirl logo">
 </p>
 
 <h1 align="center">Dirl</h1>
