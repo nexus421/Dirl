@@ -32,11 +32,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
+/** The newest published image, the one users update from. While a release is built it still is the release before. */
+private const val PUBLISHED_IMAGE = "ghcr.io/nexus421/dirl:latest"
+
 /**
  * Runs the Docker image the way docs/deployment.md "Docker" tells users to: restricted like deploy/docker-compose.yml,
  * config mounted read-only, config and data directory owned by UID 10001. Then it goes through a whole first run
  * against the container: login through the mock provider, vault setup, key, host, host key, a command in the
- * terminal, a restart and the unlock afterwards.
+ * terminal, a restart and the unlock afterwards. The update test does the first run with [PUBLISHED_IMAGE] and then
+ * replaces the container, so a changed route or form field of the first run fails there until the change is released.
  *
  * Runs through `./gradlew dockerImageTest` with `DIRL_DOCKER_IMAGE` (the image to test) and an sshd, otherwise it is
  * skipped. The container shares the network of the test (`--network host`), so the mock provider and the sshd on
@@ -72,13 +76,6 @@ class DockerImageTest {
         File(dir, "config.json").writeText(Json.encodeToString<AppConfig>(config))
         // The owner and modes docs/deployment.md asks for. The test user cannot chown, a throwaway container can.
         asRoot("chown 10001:10001 /work/data /work/config.json && chmod 0700 /work/data && chmod 0400 /work/config.json")
-        docker(
-            "run", "-d", "--name", container, "--network", "host",
-            "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-            "--ulimit", "core=0", "--memory", "512m", "--memory-swap", "512m",
-            "-v", "$dir/config.json:/etc/dirl/config.json:ro", "-v", "$dir/data:/var/lib/dirl",
-            image!!,
-        )
     }
 
     @AfterEach
@@ -96,8 +93,48 @@ class DockerImageTest {
 
     @Test
     fun `the image runs a first start and keeps its vault over a restart`(): Unit {
+        startContainer(image!!)
+        val hostId = firstRun()
+
+        docker("restart", container)
         awaitHealthy()
-        var session = login()
+        unlockAndUse(hostId)
+
+        val files = docker("exec", container, "ls", "/var/lib/dirl")
+        assertTrue("vault.json" in files, files)
+        val log = docker("exec", container, "cat", "/var/lib/dirl/logs/app.log")
+        assertTrue(log.contains("Loaded OIDC discovery document"), log)
+        assertTrue(log.contains(passphrase).not() && docker("logs", container).contains(passphrase).not(), "The passphrase must never be logged")
+    }
+
+    @Test
+    fun `an update from the published image keeps config, vault, key and host`(): Unit {
+        docker("pull", "--quiet", PUBLISHED_IMAGE)
+        startContainer(PUBLISHED_IMAGE)
+        val hostId = firstRun()
+
+        // What docker compose up -d does after a pull: a new container with the same config and data
+        docker("stop", container)
+        docker("rm", container)
+        startContainer(image!!)
+        unlockAndUse(hostId)
+    }
+
+    /** Starts [name] as [container] with the restrictions of the compose file and waits until it answers. */
+    private fun startContainer(name: String) {
+        docker(
+            "run", "-d", "--name", container, "--network", "host",
+            "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+            "--ulimit", "core=0", "--memory", "512m", "--memory-swap", "512m",
+            "-v", "$dir/config.json:/etc/dirl/config.json:ro", "-v", "$dir/data:/var/lib/dirl",
+            name,
+        )
+        awaitHealthy()
+    }
+
+    /** Sets up the vault, a key and the local sshd as host, runs a command there and returns the ID of the host. */
+    private fun firstRun(): String {
+        val session = login()
         assertEquals("/unlock", location(get("/", session)))
         assertEquals("/", location(post("/setup", session, "passphrase" to passphrase, "confirm" to passphrase)), "vault setup")
 
@@ -119,22 +156,22 @@ class DockerImageTest {
         // The first connection stops at the unknown host key, then the fingerprint the test knows pins it.
         post("/hosts/$hostId/connect", session)
         assertEquals("/hosts/$hostId?done=pinned", location(post("/hosts/$hostId/pin", session, "fingerprint" to sshd.hostKeyFingerprint)))
-        // The shell computes the number, so the echo of the typed line cannot match. Works in sh, bash and fish.
-        assertEquals("dirl-docker-42", terminal(session, hostId, "expr 6 \\* 7 | sed 's/^/dirl-docker-/'\n", Regex("dirl-docker-\\d+")))
-
-        docker("restart", container)
-        awaitHealthy()
-        session = login()
-        assertEquals("/unlock", location(get("/", session)), "the vault must be sealed after the restart")
-        assertEquals("/", location(post("/unlock", session, "passphrase" to passphrase)), "unlock")
-        assertTrue(get("/hosts/$hostId", session).body().contains("docker-sshd"), "the host must survive the restart")
-
-        val files = docker("exec", container, "ls", "/var/lib/dirl")
-        assertTrue("vault.json" in files, files)
-        val log = docker("exec", container, "cat", "/var/lib/dirl/logs/app.log")
-        assertTrue(log.contains("Loaded OIDC discovery document"), log)
-        assertTrue(log.contains(passphrase).not() && docker("logs", container).contains(passphrase).not(), "The passphrase must never be logged")
+        assertTerminalWorks(session, hostId)
+        return hostId
     }
+
+    /** Unlocks the vault of [firstRun] in a new process, the host must be there and usable with its key and pin. */
+    private fun unlockAndUse(hostId: String) {
+        val session = login()
+        assertEquals("/unlock", location(get("/", session)), "the vault must be sealed after a new start")
+        assertEquals("/", location(post("/unlock", session, "passphrase" to passphrase)), "unlock")
+        assertTrue(get("/hosts/$hostId", session).body().contains("docker-sshd"), "the host must still be there")
+        assertTerminalWorks(session, hostId)
+    }
+
+    /** The shell computes the number, so the echo of the typed line cannot match. Works in sh, bash and fish. */
+    private fun assertTerminalWorks(session: String, hostId: String) =
+        assertEquals("dirl-docker-42", terminal(session, hostId, "expr 6 \\* 7 | sed 's/^/dirl-docker-/'\n", Regex("dirl-docker-\\d+")))
 
     /** Runs `docker` with [args] and returns its output, fails unless it exits with 0. */
     private fun docker(vararg args: String): String {

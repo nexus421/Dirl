@@ -19,7 +19,9 @@ DIRL_DOCKER_IMAGE=dirl:test ./gradlew dockerImageTest
 The [Dockerfile](../Dockerfile) packs the finished JAR, so `build` comes first.
 [DockerImageTest.kt](../src/test/kotlin/bayern/kickner/dirl/DockerImageTest.kt) starts the image with the restrictions
 of [deploy/docker-compose.yml](../deploy/docker-compose.yml) and goes through a whole first start against the mock
-provider and a local sshd. CI runs it after the build.
+provider and a local sshd. A second test does the first start with the published `ghcr.io/nexus421/dirl:latest`, then
+replaces the container by the new image and uses vault, key and host again, like an update. CI runs both after the
+build and before every release.
 
 ## SSH integration tests
 
