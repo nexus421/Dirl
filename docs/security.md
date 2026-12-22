@@ -52,8 +52,9 @@ What you should do:
 
 - Connections exist only while a Dirl page is open and close about 90 seconds after the last tab. One connection per
   host, terminals, files and metrics are channels on it (OpenSSH allows 10, `MaxSessions`).
-- Failed connects back off from 30 seconds to 15 minutes, three rejected logins stop the host until "Connect now". No
-  bare TCP pings, which fail2ban counts, liveness comes from SSH keepalives.
+- Failed connects back off from 30 seconds to 15 minutes, three rejected logins (a timeout or lost connection during
+  the login counts too) stop the host until "Connect now". No bare TCP pings, which fail2ban counts, liveness comes
+  from SSH keepalives.
 - Host keys: trust on first use with the `SHA256:` fingerprint, pinned per host. A different key blocks the host and
   is audited. Changing address, port or jump host removes the pin.
 - Jump hosts: up to two hops, each checks its own pin, cycles are rejected. A "jump host only" offers no terminal,
@@ -140,10 +141,10 @@ A host behind a jump host gets the "Address seen by hosts behind it" of the jump
   download header. A private key export asks for the passphrase again.
 - The terminal reads the clipboard only on a right click with "Copy selected text and paste with a right click" on
   under Settings (off by default), and on a tap on Paste in the key bar of touch devices. Pasted text with a line
-  break that would run right away, or with any other control character (an escape could end bracketed paste early),
-  asks first and shows those characters. This holds for the right click and the browser's own paste (Ctrl+Shift+V)
-  with the setting on, and always for Paste in the key bar. With the setting off, the browser's paste reaches the
-  shell without asking, as before 1.2.0.
+  break that would run right away, or with another ASCII control character (an escape could end bracketed paste early),
+  asks first and shows those characters. U+0080 to U+009F and direction marks like U+202E are not caught. This holds
+  for the right click and the browser's own paste (Ctrl+Shift+V) with the setting on, and always for Paste in the key
+  bar. With the setting off, the browser's paste reaches the shell without asking, as before 1.2.0.
 
 ## Update check
 

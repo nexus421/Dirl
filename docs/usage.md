@@ -14,7 +14,8 @@
 - **Files**: browse, download, upload by dropping or choosing files (existing ones only with "Overwrite existing
   files"), new directory, rename, delete. There is no editor. A symlink behaves like its target, deleting one removes
   only the link.
-- **Keys**: generate or import Ed25519 keys, rename, export (asks for the passphrase), delete unused ones.
+- **Keys**: generate Ed25519 keys, import existing ones (RSA and ECDSA too), rename, export (asks for the passphrase),
+  delete unused ones.
 - **Snippets**: commands as buttons above every terminal, in folders, with [placeholders](#placeholders-in-snippets),
   [export and import](#sharing-snippets).
 - **Audit**: the latest entries, filterable.
@@ -51,7 +52,7 @@ With a mouse, "Copy selected text and paste with a right click" under Settings, 
 - A right click pastes. Ctrl+C stays the interrupt of the shell, Ctrl+Shift+V still pastes too.
 - Text with a line break that the shell would run right away (no bracketed paste) first shows up above the terminal
   with Send and Cancel, from a right click as from Ctrl+Shift+V. Shells with bracketed paste (bash 5.1 and later, zsh, fish) only put it on the command line.
-  Text with other control characters always asks, they show as `^[`, `^C` and so on: an escape could end the
+  Text with other ASCII control characters always asks, they show as `^[`, `^C` and so on: an escape could end the
   bracketed paste early and run the rest.
 - A program with mouse support (htop, vim, tmux with `mouse on`) gets the right click itself. There Shift and drag
   selects, and that copies too. Not on a Mac: xterm.js does not select there while a program uses the mouse.

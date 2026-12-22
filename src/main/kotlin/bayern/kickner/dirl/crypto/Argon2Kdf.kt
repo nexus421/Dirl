@@ -64,8 +64,8 @@ data class KdfParams(
 /**
  * Derives a 256 bit key encryption key (KEK) from a passphrase with Argon2id.
  *
- * Uses BouncyCastle directly because KotNexLib's `Argon2Helper` only produces password hashes, not raw key
- * material. The caller owns [passphrase] and should wipe it, the returned array as well once the key is used.
+ * Uses BouncyCastle directly, the JDK has no Argon2. The caller owns [passphrase] and should wipe it, the returned
+ * array as well once the key is used.
  *
  * @throws IllegalArgumentException if [params] are outside the bounds of [KdfParams.problem].
  */

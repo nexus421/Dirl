@@ -149,7 +149,7 @@ values, with their SHA-256 sums in [SHA256SUMS](../src/main/resources/static/ven
 | `Main.kt`          | Arguments, config, logging, wiring, server start                                |
 | `UpdateCheck.kt`   | Asks GitHub for the newest release                                              |
 | `config`           | Config model and strict loader                                                  |
-| `crypto`           | Argon2id key derivation, AES-GCM with explicit nonce                            |
+| `crypto`           | Argon2id key derivation, AES-GCM with a random nonce per encryption             |
 | `vault`            | Vault model, crash-safe store, setup, unlock, lockout, passphrase change, backup |
 | `audit`            | Append-only audit log                                                           |
 | `auth`             | OIDC client, ID token checks, sessions, access control                          |

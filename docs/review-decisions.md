@@ -179,3 +179,40 @@ Check here before raising a point again.
   with the shared Scope section and "Why Noggerl" (replaced Mealie, named after a dish). The memory figure of 130 MB
   was too low: measured with -Xmx384m about 150 MB after the start and 388 MB after four photos, now "plan 512 MB".
   The install block downloads JAR, unit and example config and checks the SHA-256 sum like Argos and KNot.
+
+## 2026-12-22: The authorized_keys command could lose other keys
+- Source: private review of 2026-12-22, point B1
+- Location: src/main/kotlin/bayern/kickner/dirl/ssh/SshKeys.kt (authorizedKeysCommand)
+- Decision: implemented
+- Reason: GNU grep took a file with a comment that is no valid UTF-8 as binary and dropped that line, and the `;` after
+  grep went on when the file could not be read or written, so mv replaced it by Dirl's line alone. Now awk filters and
+  every step needs the one before. Accepted: a symbolic link is still replaced by a normal file with the same keys, and
+  its target gets nothing. Writing through it would give up the rename that never leaves half a file.
+
+## 2026-12-22: Upgrade header kept a held back form from the second check
+- Source: private review of 2026-12-22, point B2
+- Location: src/main/kotlin/bayern/kickner/dirl/web/Security.kt (installGuards)
+- Decision: implemented
+- Reason: the check after the body was skipped for every request with `Upgrade: websocket`, a POST can carry it too.
+  Somebody just removed could finish one form held back before. The method decides now, WebSockets are always a GET.
+
+## 2026-12-22: Timeout while logging in counts as a rejected login
+- Source: private review of 2026-12-22, point B3
+- Location: src/main/kotlin/bayern/kickner/dirl/ssh/ConnectionManager.kt (UserAuthException)
+- Decision: rejected
+- Reason: sshj reports a timeout or a lost connection during the login as UserAuthException too, so three of them in a
+  row stop the host with "Login rejected 3 times". Rare, and "Connect now" starts it again.
+
+## 2026-12-22: "Connect now" leaves the other hosts of a jump chain in their backoff
+- Source: private review of 2026-12-22, point B4
+- Location: src/main/kotlin/bayern/kickner/dirl/web/HostRoutes.kt (/hosts/{id}/connect)
+- Decision: rejected
+- Reason: only the clicked host is reset. After a failed jump host, click "Connect now" there and then on the host
+  behind it, or wait for the backoff of at most 15 minutes.
+
+## 2026-12-22: Docs and KDoc that disagreed with the code
+- Source: private review of 2026-12-22, doc corrections for Dirl
+- Location: docs/development.md, docs/security.md, docs/usage.md, crypto/Argon2Kdf.kt (KDoc)
+- Decision: implemented
+- Reason: keys can be imported as RSA and ECDSA too, the AES-GCM nonce is random, KotNexLib is gone, and the question
+  before a paste only knows ASCII control characters (not U+0080 to U+009F or U+202E). Texts only, no behavior change.
